@@ -11,5 +11,6 @@ node_modules
 .kamal/secrets
 .env
 .env.local
+config/database.yml
 coverage
 public/assets

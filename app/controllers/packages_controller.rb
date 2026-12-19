@@ -29,6 +29,15 @@ class PackagesController < ApplicationController
 
   def notify_pickup
     @package.notify!
+    package_recipients.each do |recipient|
+      Notification.notify(
+        user: recipient,
+        title: "Package ready for pickup",
+        body: "#{@package.carrier.presence || 'Parcel'} for #{@package.recipient_name} · Unit #{@package.unit.unit_number}",
+        link: package_path(@package),
+        category: "package"
+      )
+    end
     redirect_to @package, notice: "Resident notified.", status: :see_other
   end
 
@@ -61,5 +70,11 @@ class PackagesController < ApplicationController
 
   def package_params
     params.require(:package).permit(:unit_id, :recipient_name, :sender, :carrier, :tracking_code, :notes)
+  end
+
+  def package_recipients
+    users = [@package.unit.current_resident&.user]
+    users.concat(@package.unit.owners.map(&:user))
+    users.compact.uniq
   end
 end

@@ -10,6 +10,7 @@ class Unit < ApplicationRecord
   has_many :payments, dependent: :destroy
   has_many :packages, dependent: :destroy
   has_many :violations, dependent: :destroy
+  has_many :vehicles, dependent: :destroy
 
   validates :unit_number, presence: true, uniqueness: { scope: :building_id }
   validates :unit_type, presence: true, inclusion: { in: UNIT_TYPES }

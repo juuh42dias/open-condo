@@ -1,0 +1,24 @@
+<div class="list-item <%= "unread" unless notification.read? %>" id="<%= dom_id(notification) %>">
+  <span class="list-icon <%= notification_tone(notification.category) %>">
+    <%= icon notification_icon(notification.category) %>
+  </span>
+  <div class="list-main">
+    <div class="list-title"><%= notification.title %></div>
+    <% if notification.body.present? %>
+      <div class="detail-text text-muted" style="font-size: 0.86rem;"><%= notification.body %></div>
+    <% end %>
+    <div class="list-meta">
+      <span><%= notification.category_label %></span>
+      <span><%= time_ago_in_words(notification.created_at) %> ago</span>
+      <% unless notification.read? %><span class="text-muted">Unread</span><% end %>
+    </div>
+  </div>
+  <div class="list-trailing notification-actions">
+    <% if notification.link.present? %>
+      <%= button_to "Open", mark_read_notification_path(notification, redirect_to: notification.link), method: :patch, class: "btn btn-secondary btn-sm" %>
+    <% end %>
+    <% unless notification.read? %>
+      <%= button_to "Mark read", mark_read_notification_path(notification), method: :patch, class: "btn btn-ghost btn-sm" %>
+    <% end %>
+  </div>
+</div>

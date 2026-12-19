@@ -10,9 +10,63 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_09_24_000003) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_18_000009) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
+
+  create_table "active_storage_attachments", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "record_type", null: false
+    t.bigint "record_id", null: false
+    t.bigint "blob_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
+    t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
+  end
+
+  create_table "active_storage_blobs", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "filename", null: false
+    t.string "content_type"
+    t.text "metadata"
+    t.string "service_name", null: false
+    t.bigint "byte_size", null: false
+    t.string "checksum"
+    t.datetime "created_at", null: false
+    t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
+  end
+
+  create_table "active_storage_variant_records", force: :cascade do |t|
+    t.bigint "blob_id", null: false
+    t.string "variation_digest", null: false
+    t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "board_comments", force: :cascade do |t|
+    t.bigint "board_post_id", null: false
+    t.bigint "user_id", null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["board_post_id"], name: "index_board_comments_on_board_post_id"
+    t.index ["user_id"], name: "index_board_comments_on_user_id"
+  end
+
+  create_table "board_posts", force: :cascade do |t|
+    t.bigint "building_id", null: false
+    t.bigint "user_id", null: false
+    t.string "title", null: false
+    t.text "body", null: false
+    t.string "category", default: "discussion", null: false
+    t.boolean "pinned", default: false, null: false
+    t.integer "board_comments_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["building_id"], name: "index_board_posts_on_building_id"
+    t.index ["category"], name: "index_board_posts_on_category"
+    t.index ["pinned"], name: "index_board_posts_on_pinned"
+    t.index ["user_id"], name: "index_board_posts_on_user_id"
+  end
 
   create_table "buildings", force: :cascade do |t|
     t.string "name"
@@ -34,6 +88,81 @@ ActiveRecord::Schema[7.2].define(version: 2026_09_24_000003) do
     t.index ["building_id"], name: "index_common_areas_on_building_id"
   end
 
+  create_table "documents", force: :cascade do |t|
+    t.string "title", null: false
+    t.text "description"
+    t.string "category", default: "other", null: false
+    t.bigint "building_id"
+    t.bigint "user_id", null: false
+    t.datetime "published_at"
+    t.string "external_url"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["building_id"], name: "index_documents_on_building_id"
+    t.index ["category"], name: "index_documents_on_category"
+    t.index ["published_at"], name: "index_documents_on_published_at"
+    t.index ["user_id"], name: "index_documents_on_user_id"
+  end
+
+  create_table "event_rsvps", force: :cascade do |t|
+    t.bigint "event_id", null: false
+    t.bigint "user_id", null: false
+    t.string "status", default: "going", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id", "user_id"], name: "index_event_rsvps_on_event_id_and_user_id", unique: true
+    t.index ["event_id"], name: "index_event_rsvps_on_event_id"
+    t.index ["user_id"], name: "index_event_rsvps_on_user_id"
+  end
+
+  create_table "events", force: :cascade do |t|
+    t.bigint "building_id", null: false
+    t.bigint "user_id", null: false
+    t.string "title", null: false
+    t.text "description"
+    t.string "location"
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at"
+    t.integer "capacity"
+    t.string "category", default: "community", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["building_id"], name: "index_events_on_building_id"
+    t.index ["category"], name: "index_events_on_category"
+    t.index ["starts_at"], name: "index_events_on_starts_at"
+    t.index ["user_id"], name: "index_events_on_user_id"
+  end
+
+  create_table "expenses", force: :cascade do |t|
+    t.bigint "building_id", null: false
+    t.bigint "user_id", null: false
+    t.string "category", default: "other", null: false
+    t.string "vendor"
+    t.string "description", null: false
+    t.decimal "amount", precision: 10, scale: 2, null: false
+    t.date "spent_on", null: false
+    t.string "status", default: "paid", null: false
+    t.string "invoice_number"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["building_id"], name: "index_expenses_on_building_id"
+    t.index ["category"], name: "index_expenses_on_category"
+    t.index ["spent_on"], name: "index_expenses_on_spent_on"
+    t.index ["status"], name: "index_expenses_on_status"
+    t.index ["user_id"], name: "index_expenses_on_user_id"
+  end
+
+  create_table "maintenance_comments", force: :cascade do |t|
+    t.bigint "maintenance_request_id", null: false
+    t.bigint "user_id", null: false
+    t.text "body", null: false
+    t.boolean "internal", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["maintenance_request_id"], name: "index_maintenance_comments_on_maintenance_request_id"
+    t.index ["user_id"], name: "index_maintenance_comments_on_user_id"
+  end
+
   create_table "maintenance_requests", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "unit_id", null: false
@@ -45,6 +174,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_09_24_000003) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "category"
+    t.bigint "assigned_to_id"
+    t.string "vendor_name"
+    t.decimal "estimated_cost", precision: 10, scale: 2
+    t.decimal "actual_cost", precision: 10, scale: 2
+    t.index ["assigned_to_id"], name: "index_maintenance_requests_on_assigned_to_id"
     t.index ["category"], name: "index_maintenance_requests_on_category"
     t.index ["unit_id"], name: "index_maintenance_requests_on_unit_id"
     t.index ["user_id"], name: "index_maintenance_requests_on_user_id"
@@ -62,6 +196,21 @@ ActiveRecord::Schema[7.2].define(version: 2026_09_24_000003) do
     t.datetime "updated_at", null: false
     t.index ["building_id"], name: "index_notices_on_building_id"
     t.index ["user_id"], name: "index_notices_on_user_id"
+  end
+
+  create_table "notifications", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "title", null: false
+    t.text "body"
+    t.string "link"
+    t.string "category", default: "general", null: false
+    t.datetime "read_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_notifications_on_category"
+    t.index ["read_at"], name: "index_notifications_on_read_at"
+    t.index ["user_id", "read_at"], name: "index_notifications_on_user_id_and_read_at"
+    t.index ["user_id"], name: "index_notifications_on_user_id"
   end
 
   create_table "owners", force: :cascade do |t|
@@ -191,6 +340,26 @@ ActiveRecord::Schema[7.2].define(version: 2026_09_24_000003) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  create_table "vehicles", force: :cascade do |t|
+    t.bigint "unit_id", null: false
+    t.bigint "user_id", null: false
+    t.string "make", null: false
+    t.string "model", null: false
+    t.string "color", null: false
+    t.string "license_plate", null: false
+    t.string "vehicle_type", default: "car", null: false
+    t.string "parking_spot"
+    t.string "permit_status", default: "pending", null: false
+    t.date "permit_expires_on"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["license_plate"], name: "index_vehicles_on_license_plate", unique: true
+    t.index ["permit_status"], name: "index_vehicles_on_permit_status"
+    t.index ["unit_id"], name: "index_vehicles_on_unit_id"
+    t.index ["user_id"], name: "index_vehicles_on_user_id"
+  end
+
   create_table "violations", force: :cascade do |t|
     t.bigint "unit_id", null: false
     t.bigint "reported_by_id", null: false
@@ -238,11 +407,29 @@ ActiveRecord::Schema[7.2].define(version: 2026_09_24_000003) do
     t.index ["user_id"], name: "index_votes_on_user_id"
   end
 
+  add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "board_comments", "board_posts"
+  add_foreign_key "board_comments", "users"
+  add_foreign_key "board_posts", "buildings"
+  add_foreign_key "board_posts", "users"
   add_foreign_key "common_areas", "buildings"
+  add_foreign_key "documents", "buildings"
+  add_foreign_key "documents", "users"
+  add_foreign_key "event_rsvps", "events"
+  add_foreign_key "event_rsvps", "users"
+  add_foreign_key "events", "buildings"
+  add_foreign_key "events", "users"
+  add_foreign_key "expenses", "buildings"
+  add_foreign_key "expenses", "users"
+  add_foreign_key "maintenance_comments", "maintenance_requests"
+  add_foreign_key "maintenance_comments", "users"
   add_foreign_key "maintenance_requests", "units"
   add_foreign_key "maintenance_requests", "users"
+  add_foreign_key "maintenance_requests", "users", column: "assigned_to_id"
   add_foreign_key "notices", "buildings"
   add_foreign_key "notices", "users"
+  add_foreign_key "notifications", "users"
   add_foreign_key "owners", "users"
   add_foreign_key "ownerships", "owners"
   add_foreign_key "ownerships", "units"
@@ -257,6 +444,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_09_24_000003) do
   add_foreign_key "residents", "units"
   add_foreign_key "residents", "users"
   add_foreign_key "units", "buildings"
+  add_foreign_key "vehicles", "units"
+  add_foreign_key "vehicles", "users"
   add_foreign_key "violations", "units"
   add_foreign_key "violations", "users", column: "reported_by_id"
   add_foreign_key "visitors", "residents"

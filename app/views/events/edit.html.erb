@@ -1,0 +1,5 @@
+<%= page_title "Edit #{@event.title}", subtitle: "Update event details" %>
+
+<div class="card">
+  <%= render "form", event: @event, buildings: @buildings, submit_label: "Save changes" %>
+</div>

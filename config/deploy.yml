@@ -45,7 +45,8 @@ env:
     - OPEN_CONDO_DATABASE_PASSWORD
   clear:
     PGHOST: open-condo-db
-    REDIS_URL: redis://open-condo-redis:6379/1
+    # Runs the Solid Queue supervisor inside Puma (single-server deploy).
+    SOLID_QUEUE_IN_PUMA: "true"
 
 accessories:
   db:
@@ -60,13 +61,6 @@ accessories:
         - POSTGRES_PASSWORD
     volumes:
       - "open_condo_db_data:/var/lib/postgresql/data"
-
-  redis:
-    image: redis:7.0
-    host: 31.220.87.82
-    port: 6379
-    volumes:
-      - "open_condo_redis_data:/data"
 
 # SSH as non-root user
 ssh:

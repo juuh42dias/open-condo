@@ -67,6 +67,13 @@ class ViolationsController < ApplicationController
   def convert_to_fine
     @violation.update!(fine_amount: params[:fine_amount]) if params[:fine_amount].present?
     payment = @violation.convert_to_fine!
+    Notification.notify(
+      user: payment.user,
+      title: "Violation fine issued",
+      body: "#{helpers.money(payment.amount)} · #{@violation.title}",
+      link: payment_path(payment),
+      category: "violation"
+    )
     redirect_to payment, notice: "Fine issued for this violation."
   rescue ActiveRecord::RecordInvalid => e
     redirect_to @violation, alert: "Could not issue fine: #{e.record.errors.full_messages.to_sentence}"

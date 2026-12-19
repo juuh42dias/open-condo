@@ -5,6 +5,8 @@ class MaintenanceRequest < ApplicationRecord
 
   belongs_to :user
   belongs_to :unit
+  belongs_to :assigned_to, class_name: "User", optional: true
+  has_many :maintenance_comments, dependent: :destroy
 
   delegate :building, to: :unit
 
@@ -13,6 +15,7 @@ class MaintenanceRequest < ApplicationRecord
   validates :priority, presence: true, inclusion: { in: PRIORITIES }
   validates :status, presence: true, inclusion: { in: STATUSES }
   validates :category, inclusion: { in: CATEGORIES }, allow_blank: true
+  validates :estimated_cost, :actual_cost, numericality: { greater_than_or_equal_to: 0 }, allow_blank: true
 
   scope :ordered, -> { order(created_at: :desc) }
   scope :open_requests, -> { where(status: %w[pending in_progress]) }
@@ -60,5 +63,17 @@ class MaintenanceRequest < ApplicationRecord
 
   def status_label
     status.to_s.tr("_", " ").titleize
+  end
+
+  def comments_for(user)
+    maintenance_comments.visible_to(user).ordered.includes(:user)
+  end
+
+  def assigned?
+    assigned_to.present? || vendor_name.present?
+  end
+
+  def assignment_label
+    [assigned_to&.name, vendor_name].compact_blank.join(" · ").presence || "Unassigned"
   end
 end

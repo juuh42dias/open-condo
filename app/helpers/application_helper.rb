@@ -24,7 +24,28 @@ module ApplicationHelper
     "resolved" => :green,
     "dismissed" => :gray,
     "fined" => :red,
-    "closed" => :gray
+    "closed" => :gray,
+    "approved" => :green,
+    "rejected" => :red,
+    "expired" => :gray,
+    "maybe" => :yellow,
+    "going" => :green,
+    "not_going" => :gray
+  }.freeze
+
+  NOTIFICATION_ICONS = {
+    "maintenance" => "tools",
+    "payment" => "card",
+    "visitor" => "door",
+    "package" => "package",
+    "reservation" => "calendar",
+    "notice" => "bell",
+    "poll" => "vote",
+    "violation" => "shield",
+    "event" => "calendar",
+    "document" => "file",
+    "board" => "chat",
+    "vehicle" => "car"
   }.freeze
 
   def badge(text, tone = :gray)
@@ -60,6 +81,15 @@ module ApplicationHelper
                     [record.status_label, STATUS_TONES[record.status]]
                   when Poll
                     [record.status.titleize, STATUS_TONES[record.status]]
+                  when Vehicle
+                    tone = if record.approved? && record.expired?
+                             :gray
+                           else
+                             STATUS_TONES[record.permit_status]
+                           end
+                    [record.status_label, tone]
+                  when Expense
+                    [record.status_label, STATUS_TONES[record.status]]
                  else
                    [record.to_s, :gray]
                  end
@@ -86,6 +116,20 @@ module ApplicationHelper
     classes.join(" ")
   end
 
+  def nav_link_to(path, controllers, extra_class: nil, &block)
+    options = { class: nav_link_class(controllers, extra: extra_class) }
+    options[:aria] = { current: "page" } if nav_active?(controllers)
+    link_to(path, options, &block)
+  end
+
+  def bottom_nav_link_to(path, controllers, &block)
+    classes = ["bottom-link"]
+    classes << "active" if nav_active?(controllers)
+    options = { class: classes.join(" ") }
+    options[:aria] = { current: "page" } if nav_active?(controllers)
+    link_to(path, options, &block)
+  end
+
   def page_title(title, subtitle: nil, &block)
     content_for(:title, title)
     render "shared/page_header", title: title, subtitle: subtitle, actions: (capture(&block) if block)
@@ -93,5 +137,47 @@ module ApplicationHelper
 
   def initials_for(user)
     user&.initials.presence || "?"
+  end
+
+  def notification_icon(category)
+    NOTIFICATION_ICONS.fetch(category.to_s, "bell")
+  end
+
+  def board_category_tone(category)
+    {
+      "discussion" => "blue",
+      "question" => "yellow",
+      "recommendation" => "green",
+      "for_sale" => "teal",
+      "free" => "purple",
+      "lost_found" => "red"
+    }.fetch(category.to_s, "blue")
+  end
+
+  def board_category_icon(category)
+    {
+      "question" => "alert",
+      "for_sale" => "card",
+      "free" => "package",
+      "lost_found" => "search",
+      "recommendation" => "check"
+    }.fetch(category.to_s, "chat")
+  end
+
+  def notification_tone(category)
+    {
+      "maintenance" => :yellow,
+      "payment" => :red,
+      "visitor" => :blue,
+      "package" => :purple,
+      "reservation" => :blue,
+      "notice" => :purple,
+      "poll" => :blue,
+      "violation" => :red,
+      "event" => :green,
+      "document" => :blue,
+      "board" => :green,
+      "vehicle" => :yellow
+    }.fetch(category.to_s, :gray)
   end
 end

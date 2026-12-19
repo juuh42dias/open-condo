@@ -1,0 +1,51 @@
+<%= page_title "Community Board", subtitle: "Discussions, recommendations and classifieds from your neighbours" do %>
+  <%= link_to new_board_post_path, class: "btn btn-primary" do %><%= icon "plus", size: 18 %> New post<% end %>
+<% end %>
+
+<%= form_with url: board_posts_path, method: :get, class: "filters" do |f| %>
+  <%= hidden_field_tag :category, params[:category] if params[:category].present? %>
+  <div class="search-form">
+    <%= text_field_tag :q, params[:q], class: "form-control", placeholder: "Search posts…", "aria-label": "Search board posts" %>
+  </div>
+  <button type="submit" class="btn btn-secondary"><%= icon "search", size: 16 %> Search</button>
+  <% if params[:q].present? %>
+    <%= link_to "Clear", board_posts_path(category: params[:category]), class: "btn btn-ghost" %>
+  <% end %>
+<% end %>
+
+<div class="filters">
+  <%= link_to "All posts", board_posts_path(q: params[:q]), class: "filter-chip #{'active' if params[:category].blank?}" %>
+  <% BoardPost::CATEGORIES.each do |category| %>
+    <%= link_to BoardPost::CATEGORY_LABELS[category], board_posts_path(category: category, q: params[:q]), class: "filter-chip #{'active' if params[:category] == category}" %>
+  <% end %>
+</div>
+
+<div class="card">
+  <% if @posts.any? %>
+    <div class="list">
+      <% @posts.each do |post| %>
+        <%= link_to post, class: "list-item" do %>
+          <span class="list-icon <%= board_category_tone(post.category) %>">
+            <%= icon board_category_icon(post.category) %>
+          </span>
+          <div class="list-main">
+            <div class="list-title">
+              <%= post.title %>
+              <% if post.pinned? %><span class="badge badge-yellow" style="margin-left: 6px;">Pinned</span><% end %>
+            </div>
+            <div class="list-meta">
+              <span><%= post.category_label %></span>
+              <span><%= post.building.name %></span>
+              <span><%= post.user.name %></span>
+              <span><%= time_ago_in_words(post.created_at) %> ago</span>
+              <span><%= pluralize(post.board_comments_count, "comment") %></span>
+            </div>
+          </div>
+          <div class="list-trailing"><%= icon "chevron", size: 18, extra_class: "text-muted" %></div>
+        <% end %>
+      <% end %>
+    </div>
+  <% else %>
+    <%= render "shared/empty_state", icon_name: "chat", title: "No posts yet", message: "Start a conversation, recommend a local service or list something for sale.", action_label: "New post", action_path: new_board_post_path %>
+  <% end %>
+</div>

@@ -1,0 +1,5 @@
+<%= page_title "Edit expense", subtitle: @expense.description %>
+
+<div class="card">
+  <%= render "form", expense: @expense, buildings: @buildings, submit_label: "Save changes" %>
+</div>

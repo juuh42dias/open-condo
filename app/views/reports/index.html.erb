@@ -1,0 +1,140 @@
+<%= page_title "Reports & Insights", subtitle: "Financial health and operations at a glance" do %>
+  <%= link_to expenses_path, class: "btn btn-secondary" do %><%= icon "receipt", size: 18 %> Expenses<% end %>
+<% end %>
+
+<%= form_with url: reports_path, method: :get, class: "filters" do |f| %>
+  <%= select_tag :building_id, options_from_collection_for_select(@buildings, :id, :name, @selected_building&.id), include_blank: "All buildings", class: "form-control", style: "max-width: 240px;", "aria-label": "Filter reports by building" %>
+  <%= f.submit "Apply filter", class: "btn btn-secondary" %>
+  <% if @selected_building %>
+    <%= link_to "Clear", reports_path, class: "btn btn-ghost" %>
+  <% end %>
+<% end %>
+
+<div class="grid grid-stats">
+  <div class="stat-card">
+    <span class="stat-icon green"><%= icon "card" %></span>
+    <div class="stat-body">
+      <div class="stat-value"><%= money(@summary[:income_total]) %></div>
+      <div class="stat-label">Income collected</div>
+      <div class="stat-hint">Collection rate <%= @summary[:financial][:collection_rate] %>%</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon red"><%= icon "receipt" %></span>
+    <div class="stat-body">
+      <div class="stat-value"><%= money(@summary[:expenses_total]) %></div>
+      <div class="stat-label">Expenses paid</div>
+      <div class="stat-hint"><%= money(@summary[:expenses_pending_total]) %> pending</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon <%= @summary[:net_income] >= 0 ? 'teal' : 'red' %>"><%= icon "chart" %></span>
+    <div class="stat-body">
+      <div class="stat-value <%= @summary[:net_income] >= 0 ? 'text-success' : 'text-danger' %>"><%= money(@summary[:net_income]) %></div>
+      <div class="stat-label">Net operating income</div>
+      <div class="stat-hint">Income minus paid expenses</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon yellow"><%= icon "clock" %></span>
+    <div class="stat-body">
+      <div class="stat-value"><%= money(@summary[:pending_total]) %></div>
+      <div class="stat-label">Outstanding charges</div>
+      <div class="stat-hint"><%= money(@summary[:overdue_total]) %> overdue</div>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h2>Income vs expenses</h2>
+      <span class="text-muted" style="font-size: 0.8rem;">Last 6 months</span>
+    </div>
+    <% max_value = @months.flat_map { |m| [m[:income].to_d, m[:expenses].to_d] }.max.to_d %>
+    <div class="summary-list">
+      <% @months.each do |month| %>
+        <% income_pct = max_value.zero? ? 0 : ((month[:income].to_d / max_value) * 100).round %>
+        <% expense_pct = max_value.zero? ? 0 : ((month[:expenses].to_d / max_value) * 100).round %>
+        <div>
+          <div class="flex-between" style="margin-bottom: 4px;">
+            <strong style="font-size: 0.86rem;"><%= month[:label] %></strong>
+            <span class="list-meta">
+              <span class="text-success">+<%= money(month[:income]) %></span>
+              <span class="text-danger">−<%= money(month[:expenses]) %></span>
+            </span>
+          </div>
+          <div class="progress" style="margin-bottom: 4px;"><div class="progress-bar green" style="width: <%= income_pct %>%;"></div></div>
+          <div class="progress"><div class="progress-bar red" style="width: <%= expense_pct %>%;"></div></div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="card-header"><h2>Occupancy & operations</h2></div>
+      <div class="summary-list">
+        <div class="summary-row"><span>Units</span><strong><%= @summary[:units_total] %></strong></div>
+        <div class="summary-row"><span>Occupied units</span><strong><%= @summary[:occupied_units] %> (<%= @summary[:occupancy_rate] %>%)</strong></div>
+        <div class="summary-row"><span>Open maintenance requests</span><strong><%= @summary[:open_requests] %></strong></div>
+        <div class="summary-row"><span>Completed requests</span><strong><%= @summary[:completed_requests] %></strong></div>
+        <div class="summary-row"><span>Pending visitors</span><strong><%= @summary[:pending_visitors] %></strong></div>
+        <div class="summary-row"><span>Open violations</span><strong><%= @summary[:open_violations] %></strong></div>
+      </div>
+      <div class="mt-16">
+        <div class="progress"><div class="progress-bar" style="width: <%= @summary[:occupancy_rate] %>%;"></div></div>
+        <span class="form-hint"><%= @summary[:occupancy_rate] %>% occupancy rate</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2>Export CSV</h2></div>
+      <p class="text-muted" style="font-size: 0.85rem;">Download raw records for the current building filter.</p>
+      <div class="btn-row">
+        <%= link_to "Payments", export_reports_path(type: "payments", building_id: @selected_building&.id), class: "btn btn-secondary btn-sm" %>
+        <%= link_to "Expenses", export_reports_path(type: "expenses", building_id: @selected_building&.id), class: "btn btn-secondary btn-sm" %>
+        <%= link_to "Units", export_reports_path(type: "units", building_id: @selected_building&.id), class: "btn btn-secondary btn-sm" %>
+        <%= link_to "Maintenance", export_reports_path(type: "maintenance", building_id: @selected_building&.id), class: "btn btn-secondary btn-sm" %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-header"><h2>Income by charge type</h2></div>
+    <% if @payments_by_type.any? %>
+      <% payment_max = @payments_by_type.values.max.to_d %>
+      <div class="summary-list">
+        <% @payments_by_type.sort_by { |_, amount| -amount.to_d }.each do |type, amount| %>
+          <% pct = payment_max.zero? ? 0 : ((amount.to_d / payment_max) * 100).round %>
+          <div>
+            <div class="summary-row"><span><%= type.to_s.tr("_", " ").titleize %></span><strong><%= money(amount) %></strong></div>
+            <div class="progress"><div class="progress-bar" style="width: <%= pct %>%;"></div></div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-muted mb-0">No charges recorded yet.</p>
+    <% end %>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2>Expenses by category</h2></div>
+    <% if @expenses_by_category.any? %>
+      <% expense_max = @expenses_by_category.values.max.to_d %>
+      <div class="summary-list">
+        <% @expenses_by_category.sort_by { |_, amount| -amount.to_d }.each do |category, amount| %>
+          <% pct = expense_max.zero? ? 0 : ((amount.to_d / expense_max) * 100).round %>
+          <div>
+            <div class="summary-row"><span><%= category.to_s.tr("_", " ").titleize %></span><strong><%= money(amount) %></strong></div>
+            <div class="progress"><div class="progress-bar red" style="width: <%= pct %>%;"></div></div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-muted mb-0">No paid expenses recorded yet.</p>
+    <% end %>
+  </div>
+</div>

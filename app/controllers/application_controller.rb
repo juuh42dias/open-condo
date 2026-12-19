@@ -3,14 +3,25 @@
 class ApplicationController < ActionController::Base
   protect_from_forgery with: :exception
 
+  before_action :set_current_user
   before_action :authenticate_user!
 
-  helper_method :staff_user?
+  helper_method :staff_user?, :unread_notifications_count
 
   private
 
+  def set_current_user
+    Current.user = current_user
+  end
+
   def staff_user?
     user_signed_in? && current_user.staff?
+  end
+
+  def unread_notifications_count
+    return 0 unless user_signed_in?
+
+    @unread_notifications_count ||= current_user.notifications.unread.count
   end
 
   def require_staff!

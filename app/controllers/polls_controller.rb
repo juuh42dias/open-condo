@@ -21,6 +21,13 @@ class PollsController < ApplicationController
     @poll = current_user.polls.new(poll_params)
 
     if @poll.save
+      Notification.notify_many(
+        User.residents_and_owners_of_building(@poll.building_id),
+        title: "New poll: #{@poll.title}",
+        body: @poll.description.presence&.truncate(140),
+        link: poll_path(@poll),
+        category: "poll"
+      )
       redirect_to @poll, notice: "Poll published."
     else
       (3 - @poll.poll_options.size).times { @poll.poll_options.build } if @poll.poll_options.size < 3

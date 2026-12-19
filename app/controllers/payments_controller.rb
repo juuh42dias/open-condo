@@ -32,6 +32,15 @@ class PaymentsController < ApplicationController
     end
 
     if @payment.save
+      if @payment.user != current_user
+        Notification.notify(
+          user: @payment.user,
+          title: "New charge added: #{@payment.payment_type_label}",
+          body: "#{helpers.money(@payment.amount)} due #{@payment.due_date.strftime('%b %-d, %Y')} · #{@payment.description}",
+          link: payment_path(@payment),
+          category: "payment"
+        )
+      end
       redirect_to @payment, notice: "Charge created."
     else
       @units = Unit.ordered.includes(:building)
@@ -41,11 +50,13 @@ class PaymentsController < ApplicationController
 
   def mark_paid
     @payment.mark_as_paid!
+    notify_billed_user("Payment received", "#{helpers.money(@payment.amount)} · #{@payment.description}")
     redirect_to @payment, notice: "Payment marked as paid.", status: :see_other
   end
 
   def mark_pending
     @payment.mark_as_pending!
+    notify_billed_user("Payment marked pending", "#{helpers.money(@payment.amount)} · #{@payment.description}")
     redirect_to @payment, notice: "Payment marked as pending.", status: :see_other
   end
 
@@ -87,5 +98,11 @@ class PaymentsController < ApplicationController
 
   def payment_params
     params.require(:payment).permit(:amount, :payment_type, :due_date, :description, :status, :unit_id)
+  end
+
+  def notify_billed_user(title, body)
+    return if @payment.user == current_user
+
+    Notification.notify(user: @payment.user, title: title, body: body, link: payment_path(@payment), category: "payment")
   end
 end

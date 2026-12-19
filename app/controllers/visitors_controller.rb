@@ -34,6 +34,13 @@ class VisitorsController < ApplicationController
     @visitor.approved_at = nil
 
     if @visitor.save
+      Notification.notify_many(
+        User.staff.where.not(id: current_user.id),
+        title: "New visitor awaiting approval",
+        body: "#{@visitor.name} · #{@visitor.visit_date.strftime('%b %-d, %Y')}",
+        link: visitor_path(@visitor),
+        category: "visitor"
+      )
       redirect_to @visitor, notice: "Visitor registered. Awaiting approval."
     else
       @units = staff_user? ? Unit.ordered.includes(:building) : current_user.units
@@ -43,11 +50,13 @@ class VisitorsController < ApplicationController
 
   def approve
     @visitor.approve!
+    notify_host("Visitor approved", "#{@visitor.name} is approved to visit on #{@visitor.visit_date.strftime('%b %-d, %Y')}.")
     redirect_to @visitor, notice: "Visitor approved.", status: :see_other
   end
 
   def reject
     @visitor.reject!
+    notify_host("Visitor approval rejected", "#{@visitor.name}'s visit on #{@visitor.visit_date.strftime('%b %-d, %Y')} was not approved.")
     redirect_to @visitor, notice: "Visitor rejected.", status: :see_other
   end
 
@@ -87,5 +96,12 @@ class VisitorsController < ApplicationController
 
   def visitor_params
     params.require(:visitor).permit(:name, :id_number, :phone, :visit_date, :visit_time, :purpose)
+  end
+
+  def notify_host(title, body)
+    host = @visitor.resident&.user
+    return if host.nil? || host == current_user
+
+    Notification.notify(user: host, title: title, body: body, link: visitor_path(@visitor), category: "visitor")
   end
 end

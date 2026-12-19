@@ -108,4 +108,93 @@ Poll.where(building: building, title: "Should we renovate the playground?").firs
   poll.poll_options_attributes = [{ text: "Yes, renovate" }, { text: "No, keep as is" }, { text: "Needs more info" }]
 end
 
+# Document library (files or external links)
+[
+  {
+    title: "Building Bylaws & Rules", category: "bylaws",
+    description: "The complete bylaws, house rules and quiet hours for Sunset Towers.",
+    external_url: "https://example.com/opencondo/bylaws.pdf", published_at: 1.week.ago
+  },
+  {
+    title: "2026 Annual Budget Summary", category: "financials",
+    description: "Approved operating budget and reserve fund contributions for 2026.",
+    external_url: "https://example.com/opencondo/2026-budget.pdf", published_at: 2.days.ago
+  }
+].each do |attrs|
+  Document.where(building: building, title: attrs[:title]).first_or_create! do |doc|
+    doc.user = admin_user
+    doc.category = attrs[:category]
+    doc.description = attrs[:description]
+    doc.external_url = attrs[:external_url]
+    doc.published_at = attrs[:published_at]
+  end
+end
+
+# Community events + sample RSVP
+summer_event = Event.where(building: building, title: "Rooftop Summer Mixer").first_or_create! do |event|
+  event.user = admin_user
+  event.category = "social"
+  event.location = "Rooftop lounge"
+  event.starts_at = 10.days.from_now.change(hour: 18, min: 0)
+  event.ends_at = 10.days.from_now.change(hour: 21, min: 0)
+  event.capacity = 40
+  event.description = "Meet your neighbours over drinks and light bites. Bring a friend — RSVP so we can plan refreshments."
+end
+EventRsvp.where(event: summer_event, user: resident_user).first_or_create!(status: "going")
+
+# Community board posts + comment
+welcome_post = BoardPost.where(building: building, title: "Welcome to the community board!").first_or_create! do |post|
+  post.user = admin_user
+  post.category = "discussion"
+  post.pinned = true
+  post.body = "Use this space to ask questions, recommend local services, sell or give away items and report lost & found objects."
+end
+BoardComment.where(board_post: welcome_post, user: resident_user, body: "Thanks for setting this up! Looking forward to connecting with everyone.").first_or_create!
+
+# Parking & vehicle registry
+Vehicle.where(license_plate: "ABC1234").first_or_create! do |vehicle|
+  vehicle.unit = first_unit
+  vehicle.user = resident_user
+  vehicle.make = "Toyota"
+  vehicle.model = "Corolla"
+  vehicle.color = "Silver"
+  vehicle.vehicle_type = "car"
+  vehicle.parking_spot = "B2-14"
+  vehicle.permit_status = "approved"
+  vehicle.permit_expires_on = 1.year.from_now.to_date
+end
+
+# Operating expenses
+[
+  { description: "Monthly common area electricity", category: "utilities", vendor: "City Power", amount: 820.00, spent_on: 1.month.ago.to_date, status: "paid", invoice_number: "CP-2041" },
+  { description: "Elevator quarterly maintenance", category: "maintenance", vendor: "LiftCare", amount: 450.00, spent_on: 10.days.ago.to_date, status: "pending", invoice_number: "LC-8890" }
+].each do |attrs|
+  Expense.where(building: building, description: attrs[:description]).first_or_create! do |expense|
+    expense.user = admin_user
+    expense.category = attrs[:category]
+    expense.vendor = attrs[:vendor]
+    expense.amount = attrs[:amount]
+    expense.spent_on = attrs[:spent_on]
+    expense.status = attrs[:status]
+    expense.invoice_number = attrs[:invoice_number]
+  end
+end
+
+# Maintenance conversation sample
+leaky_request = MaintenanceRequest.find_by(user: resident_user, unit: first_unit, title: "Leaky faucet in kitchen")
+if leaky_request
+  MaintenanceComment.where(
+    maintenance_request: leaky_request,
+    user: admin_user,
+    body: "We've scheduled a plumber for Thursday morning between 9am and 12pm."
+  ).first_or_create!
+end
+
+# Sample notification
+Notification.where(user: resident_user, title: "Welcome to OpenCondo").first_or_create! do |notification|
+  notification.body = "Install the app on your phone and enable notifications to stay up to date with your community."
+  notification.link = "/dashboard"
+  notification.category = "general"
+end
+
 puts "Seed data ensured successfully!"

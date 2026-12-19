@@ -23,6 +23,13 @@ class ReservationsController < ApplicationController
     @reservation.status = "pending"
 
     if @reservation.save
+      Notification.notify_many(
+        User.staff.where.not(id: current_user.id),
+        title: "New reservation request",
+        body: "#{@reservation.common_area.name} · #{@reservation.time_range_label}",
+        link: reservation_path(@reservation),
+        category: "reservation"
+      )
       redirect_to @reservation, notice: "Reservation requested. You will be notified once it is confirmed."
     else
       render :new, status: :unprocessable_entity
@@ -31,11 +38,13 @@ class ReservationsController < ApplicationController
 
   def confirm
     @reservation.confirm!
+    notify_booker("Reservation confirmed", "#{@reservation.common_area.name} · #{@reservation.time_range_label}")
     redirect_to @reservation, notice: "Reservation confirmed.", status: :see_other
   end
 
   def cancel
     @reservation.cancel!
+    notify_booker("Reservation cancelled", "#{@reservation.common_area.name} · #{@reservation.time_range_label}")
     redirect_to @reservation, notice: "Reservation cancelled.", status: :see_other
   end
 
@@ -68,5 +77,17 @@ class ReservationsController < ApplicationController
 
   def reservation_params
     params.require(:reservation).permit(:start_time, :end_time)
+  end
+
+  def notify_booker(title, body)
+    return if @reservation.user == current_user
+
+    Notification.notify(
+      user: @reservation.user,
+      title: title,
+      body: body,
+      link: reservation_path(@reservation),
+      category: "reservation"
+    )
   end
 end

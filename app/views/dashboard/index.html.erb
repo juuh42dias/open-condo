@@ -39,7 +39,7 @@
     </div>
   </div>
 
-  <div class="grid grid-2">
+  <div class="grid grid-cards dashboard-grid">
     <div class="card">
       <div class="card-header">
         <h2>Open maintenance</h2>
@@ -107,6 +107,32 @@
           </div>
         <% else %>
           <%= render "shared/empty_state", icon_name: "bell", title: "No active notices", message: "Post one to keep everyone informed.", action_label: "New notice", action_path: new_notice_path %>
+        <% end %>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Upcoming events</h2>
+          <%= link_to "All events", events_path, class: "card-link" %>
+        </div>
+        <% if @upcoming_events.any? %>
+          <div class="list">
+            <% @upcoming_events.each do |event| %>
+              <%= link_to event, class: "list-item" do %>
+                <span class="event-date" style="width: 46px; height: 50px;">
+                  <span class="month"><%= event.starts_at.strftime("%b") %></span>
+                  <span class="day" style="font-size: 1.05rem;"><%= event.starts_at.strftime("%-d") %></span>
+                </span>
+                <div class="list-main">
+                  <div class="list-title"><%= event.title %></div>
+                  <div class="list-meta"><span><%= event.starts_at.strftime("%H:%M") %></span><span><%= event.building.name %></span></div>
+                </div>
+                <div class="list-trailing"><%= badge "#{event.going_count} going", :blue %></div>
+              <% end %>
+            <% end %>
+          </div>
+        <% else %>
+          <%= render "shared/empty_state", icon_name: "calendar", title: "No upcoming events", message: "Community events will appear here once scheduled." %>
         <% end %>
       </div>
 
@@ -209,7 +235,7 @@
     </div>
   </div>
 
-  <div class="grid grid-2">
+  <div class="grid grid-cards dashboard-grid">
     <div class="card">
       <div class="card-header">
         <h2>Your requests</h2>
@@ -252,6 +278,28 @@
           </div>
         <% else %>
           <%= render "shared/empty_state", icon_name: "calendar", title: "No bookings", message: "Book a common area for your next event.", action_label: "Browse areas", action_path: common_areas_path %>
+        <% end %>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Upcoming events</h2>
+          <%= link_to "All", events_path, class: "card-link" %>
+        </div>
+        <% if @upcoming_events.any? %>
+          <div class="list">
+            <% @upcoming_events.each do |event| %>
+              <%= link_to event, class: "list-item" do %>
+                <div class="list-main">
+                  <div class="list-title"><%= event.title %></div>
+                  <div class="list-meta"><span><%= event.starts_at.strftime("%b %-d · %H:%M") %></span><span><%= event.building.name %></span></div>
+                </div>
+                <div class="list-trailing"><%= badge "RSVP", :blue %></div>
+              <% end %>
+            <% end %>
+          </div>
+        <% else %>
+          <%= render "shared/empty_state", icon_name: "calendar", title: "No upcoming events", message: "Community events will appear here once scheduled." %>
         <% end %>
       </div>
 

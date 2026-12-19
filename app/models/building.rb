@@ -7,6 +7,11 @@ class Building < ApplicationRecord
   has_many :owners, through: :units
   has_many :packages, through: :units
   has_many :violations, through: :units
+  has_many :vehicles, through: :units
+  has_many :documents, dependent: :destroy
+  has_many :events, dependent: :destroy
+  has_many :board_posts, dependent: :destroy
+  has_many :expenses, dependent: :destroy
 
   validates :name, presence: true, length: { minimum: 2 }
   validates :address, presence: true

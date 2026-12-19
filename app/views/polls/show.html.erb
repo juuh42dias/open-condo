@@ -38,13 +38,13 @@
   <div class="card">
     <div class="card-header"><h2>Results</h2></div>
     <% @results.each do |row| %>
-      <div style="margin-bottom:12px;">
-        <div style="display:flex; justify-content:space-between; font-size:14px;">
+      <div class="poll-result">
+        <div class="poll-result-head">
           <strong><%= row[:option].text %></strong>
           <span><%= row[:count] %> · <%= row[:percentage] %>%</span>
         </div>
-        <div style="background:#eee; border-radius:6px; height:8px; margin-top:4px;">
-          <div style="background:#4f46e5; height:8px; border-radius:6px; width:<%= row[:percentage] %>%;"></div>
+        <div class="progress">
+          <div class="progress-bar" style="width: <%= row[:percentage] %>%"></div>
         </div>
       </div>
     <% end %>

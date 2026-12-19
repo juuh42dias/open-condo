@@ -1,0 +1,69 @@
+<%= form_with model: vehicle, class: "form" do |f| %>
+  <%= render "shared/form_errors", object: vehicle %>
+
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :unit_id, "Unit", class: "form-label" %>
+      <%= f.collection_select :unit_id, units, :id, :label, { prompt: "Select a unit" }, class: "form-control", required: true %>
+    </div>
+    <div class="form-group">
+      <%= f.label :vehicle_type, class: "form-label" %>
+      <%= f.select :vehicle_type, Vehicle::TYPES.map { |t| [t.titleize, t] }, {}, class: "form-control" %>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :make, "Make", class: "form-label" %>
+      <%= f.text_field :make, class: "form-control", placeholder: "Toyota", required: true %>
+    </div>
+    <div class="form-group">
+      <%= f.label :model, "Model", class: "form-label" %>
+      <%= f.text_field :model, class: "form-control", placeholder: "Corolla", required: true %>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :color, class: "form-label" %>
+      <%= f.text_field :color, class: "form-control", placeholder: "Silver", required: true %>
+    </div>
+    <div class="form-group">
+      <%= f.label :license_plate, "License plate", class: "form-label" %>
+      <%= f.text_field :license_plate, class: "form-control", placeholder: "ABC-1234", required: true %>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <%= f.label :parking_spot, "Requested parking spot (optional)", class: "form-label" %>
+    <%= f.text_field :parking_spot, class: "form-control", placeholder: "e.g. B2-14" %>
+  </div>
+
+  <% if staff_user? %>
+    <div class="card" style="box-shadow: none; background: var(--slate-50);">
+      <div class="card-header"><h3>Permit administration</h3></div>
+      <div class="form-row">
+        <div class="form-group">
+          <%= f.label :permit_status, class: "form-label" %>
+          <%= f.select :permit_status, Vehicle::PERMIT_STATUSES.map { |s| [s.titleize, s] }, {}, class: "form-control" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :permit_expires_on, "Permit expires on", class: "form-label" %>
+          <%= f.date_field :permit_expires_on, class: "form-control" %>
+        </div>
+      </div>
+    </div>
+  <% else %>
+    <p class="form-hint">Permit requests are reviewed by building staff. You'll be notified once your permit is approved.</p>
+  <% end %>
+
+  <div class="form-group">
+    <%= f.label :notes, class: "form-label" %>
+    <%= f.text_area :notes, class: "form-control", rows: 3, placeholder: "Accessibility placard, additional details…" %>
+  </div>
+
+  <div class="form-actions">
+    <%= f.submit submit_label, class: "btn btn-primary" %>
+    <%= link_to "Cancel", (vehicle.persisted? ? vehicle : vehicles_path), class: "btn btn-ghost" %>
+  </div>
+<% end %>

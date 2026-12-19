@@ -1,0 +1,57 @@
+<%= page_title @post.title, subtitle: "#{@post.category_label} · #{@post.building.name}" do %>
+  <% if staff_user? %>
+    <%= button_to(@post.pinned? ? "Unpin" : "Pin post", toggle_pin_board_post_path(@post), method: :patch, class: "btn btn-secondary") %>
+  <% end %>
+  <% if @post.editable_by?(current_user) %>
+    <%= link_to "Edit", edit_board_post_path(@post), class: "btn btn-secondary" %>
+    <%= button_to "Delete", @post, method: :delete, class: "btn btn-ghost", data: { turbo_confirm: "Delete this post and its comments?" } %>
+  <% end %>
+  <%= link_to "Back", board_posts_path, class: "btn btn-ghost" %>
+<% end %>
+
+<div class="card">
+  <div class="card-header">
+    <div class="flex-row" style="gap: 10px;">
+      <span class="avatar"><%= initials_for(@post.user) %></span>
+      <div>
+        <strong style="display: block; font-size: 0.92rem;"><%= @post.user.name %></strong>
+        <span class="list-meta"><%= time_ago_in_words(@post.created_at) %> ago · <%= @post.building.name %></span>
+      </div>
+    </div>
+    <div class="pill-group">
+      <% if @post.pinned? %><%= badge "Pinned", :yellow %><% end %>
+      <%= badge @post.category_label, :blue %>
+    </div>
+  </div>
+  <div class="detail-text"><%= simple_format(@post.body) %></div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2>Comments</h2>
+    <span class="badge badge-gray"><%= @comments.size %></span>
+  </div>
+
+  <% if @comments.any? %>
+    <div class="comment-thread" id="board_comments">
+      <% @comments.each do |comment| %>
+        <%= render "board_posts/comment", comment: comment %>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="text-muted mb-0" style="font-size: 0.88rem;">No comments yet. Start the conversation!</p>
+  <% end %>
+
+  <div class="comment-form">
+    <%= form_with model: [@post, @comment], class: "form" do |f| %>
+      <%= render "shared/form_errors", object: @comment %>
+      <div class="form-group">
+        <%= f.label :body, "Add a comment", class: "form-label" %>
+        <%= f.text_area :body, class: "form-control", rows: 3, placeholder: "Share your thoughts…", required: true %>
+      </div>
+      <div class="form-actions">
+        <%= f.submit "Post comment", class: "btn btn-primary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

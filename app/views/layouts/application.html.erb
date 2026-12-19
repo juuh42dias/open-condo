@@ -5,26 +5,40 @@
     <title><%= content_for?(:title) ? "#{yield(:title)} · OpenCondo" : "OpenCondo" %></title>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="description" content="OpenCondo — manage buildings, residents, maintenance, reservations, visitors and dues in one place.">
-    <meta name="theme-color" content="#4f46e5">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#0f766e">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="OpenCondo">
     <meta name="application-name" content="OpenCondo">
+    <meta name="format-detection" content="telephone=no">
 
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
     <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+    <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="<%= user_signed_in? ? "signed-in" : "signed-out" %>">
+  <body
+    class="<%= user_signed_in? ? "signed-in" : "signed-out" %>"
+    data-controller="pwa<%= " notifications" if user_signed_in? %>"
+    <% if user_signed_in? %>data-notifications-feed-url-value="<%= feed_notifications_path(format: :json) %>"<% end %>>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div class="offline-banner" data-pwa-target="offlineBanner" role="status" hidden>
+      <%= icon "alert", size: 18 %>
+      <span>You're offline. Showing saved pages — some actions may be unavailable.</span>
+    </div>
+
     <% if user_signed_in? %>
+      <%= turbo_stream_from current_user, :notifications %>
       <div class="app-shell" data-controller="layout">
         <aside class="sidebar" data-layout-target="sidebar">
           <div class="sidebar-brand">
@@ -37,47 +51,74 @@
             </button>
           </div>
 
-          <nav class="sidebar-nav">
+          <nav class="sidebar-nav" aria-label="Primary navigation">
             <p class="nav-section">Overview</p>
-            <%= link_to dashboard_path, class: nav_link_class("dashboard") do %>
+            <%= nav_link_to dashboard_path, "dashboard" do %>
               <%= icon "home" %><span>Dashboard</span>
             <% end %>
-            <%= link_to buildings_path, class: nav_link_class("buildings") do %>
+            <%= nav_link_to notifications_path, "notifications" do %>
+              <%= icon "inbox" %><span>Notifications</span>
+            <% end %>
+            <%= nav_link_to buildings_path, "buildings" do %>
               <%= icon "building" %><span>Buildings</span>
             <% end %>
-            <%= link_to common_areas_path, class: nav_link_class("common_areas") do %>
+            <%= nav_link_to common_areas_path, "common_areas" do %>
               <%= icon "pin" %><span>Common Areas</span>
             <% end %>
 
             <p class="nav-section">Community</p>
-            <%= link_to maintenance_requests_path, class: nav_link_class("maintenance_requests") do %>
-              <%= icon "tools" %><span>Maintenance</span>
-            <% end %>
-            <%= link_to reservations_path, class: nav_link_class("reservations") do %>
-              <%= icon "calendar" %><span>Reservations</span>
-            <% end %>
-            <%= link_to visitors_path, class: nav_link_class("visitors") do %>
-              <%= icon "door" %><span>Visitors</span>
-            <% end %>
-            <%= link_to notices_path, class: nav_link_class("notices") do %>
+            <%= nav_link_to notices_path, "notices" do %>
               <%= icon "bell" %><span>Notices</span>
             <% end %>
-            <%= link_to payments_path, class: nav_link_class("payments") do %>
-              <%= icon "card" %><span>Payments</span>
+            <%= nav_link_to events_path, "events" do %>
+              <%= icon "calendar" %><span>Events</span>
             <% end %>
-            <%= link_to packages_path, class: nav_link_class("packages") do %>
+            <%= nav_link_to board_posts_path, "board_posts" do %>
+              <%= icon "chat" %><span>Community Board</span>
+            <% end %>
+            <%= nav_link_to documents_path, "documents" do %>
+              <%= icon "file" %><span>Documents</span>
+            <% end %>
+
+            <p class="nav-section">Operations</p>
+            <%= nav_link_to maintenance_requests_path, "maintenance_requests" do %>
+              <%= icon "tools" %><span>Maintenance</span>
+            <% end %>
+            <%= nav_link_to reservations_path, "reservations" do %>
+              <%= icon "clock" %><span>Reservations</span>
+            <% end %>
+            <%= nav_link_to visitors_path, "visitors" do %>
+              <%= icon "door" %><span>Visitors</span>
+            <% end %>
+            <%= nav_link_to packages_path, "packages" do %>
               <%= icon "package" %><span>Packages</span>
             <% end %>
-            <%= link_to violations_path, class: nav_link_class("violations") do %>
+            <%= nav_link_to vehicles_path, "vehicles" do %>
+              <%= icon "car" %><span>Parking &amp; Vehicles</span>
+            <% end %>
+
+            <p class="nav-section">Billing &amp; rules</p>
+            <%= nav_link_to payments_path, "payments" do %>
+              <%= icon "card" %><span>Payments</span>
+            <% end %>
+            <%= nav_link_to violations_path, "violations" do %>
               <%= icon "shield" %><span>Violations</span>
             <% end %>
-            <%= link_to polls_path, class: nav_link_class("polls") do %>
+            <%= nav_link_to polls_path, "polls" do %>
               <%= icon "vote" %><span>Polls</span>
+            <% end %>
+            <% if staff_user? %>
+              <%= nav_link_to expenses_path, "expenses" do %>
+                <%= icon "receipt" %><span>Expenses</span>
+              <% end %>
+              <%= nav_link_to reports_path, "reports" do %>
+                <%= icon "chart" %><span>Reports</span>
+              <% end %>
             <% end %>
 
             <% if current_user.admin? %>
               <p class="nav-section">Administration</p>
-              <%= link_to users_path, class: nav_link_class("users") do %>
+              <%= nav_link_to users_path, "users" do %>
                 <%= icon "users" %><span>Users</span>
               <% end %>
             <% end %>
@@ -91,7 +132,14 @@
                 <span><%= current_user.role_label %></span>
               </div>
             </div>
-            <%= link_to destroy_user_session_path, method: :delete, class: "nav-link nav-link-muted" do %>
+            <button type="button" class="nav-link nav-link-muted nav-link-button" data-pwa-target="install" data-action="pwa#install" hidden>
+              <%= icon "download" %><span>Install app</span>
+            </button>
+            <p class="install-hint" data-pwa-target="iosHint" hidden>
+              On iPhone/iPad: tap <strong>Share</strong> then <strong>Add to Home Screen</strong>.
+              <button type="button" class="link-button" data-action="pwa#dismissIosHint">Dismiss</button>
+            </p>
+            <%= link_to destroy_user_session_path, data: { turbo_method: :delete }, class: "nav-link nav-link-muted" do %>
               <%= icon "logout" %><span>Sign out</span>
             <% end %>
           </div>
@@ -108,9 +156,16 @@
               <span class="topbar-brand">OpenCondo</span>
               <span class="topbar-page"><%= content_for?(:title) ? yield(:title) : "Dashboard" %></span>
             </div>
+            <span class="connection-chip" data-pwa-target="offlineChip" hidden>
+              <span class="connection-dot"></span> Offline
+            </span>
+            <%= link_to notifications_path, class: "icon-btn bell-btn", aria: { label: "Notifications" } do %>
+              <%= icon "bell", size: 21 %>
+              <%= render "notifications/badge", count: unread_notifications_count %>
+            <% end %>
             <details class="user-menu">
-              <summary class="user-menu-trigger">
-                <span class="avatar"><%= initials_for(current_user) %></span>
+              <summary class="user-menu-trigger" aria-label="Account menu for <%= current_user.name %>">
+                <span class="avatar" aria-hidden="true"><%= initials_for(current_user) %></span>
               </summary>
               <div class="user-menu-panel">
                 <div class="user-menu-header">
@@ -119,56 +174,70 @@
                   <%= badge(current_user.role_label, current_user.admin? ? :purple : :blue) %>
                 </div>
                 <%= link_to dashboard_path, class: "user-menu-link" do %><%= icon "home", size: 18 %> Dashboard<% end %>
+                <%= link_to notifications_path, class: "user-menu-link" do %>
+                  <%= icon "inbox", size: 18 %> Notifications
+                  <span class="badge badge-gray user-menu-count" data-notifications-badge <%= "hidden" if unread_notifications_count.zero? %>><%= unread_notifications_count %></span>
+                <% end %>
+                <button type="button" class="user-menu-link user-menu-button" data-pwa-target="install" data-action="pwa#install" hidden>
+                  <%= icon "smartphone", size: 18 %> Install OpenCondo app
+                </button>
+                <p class="user-menu-hint" data-pwa-target="iosHint" hidden>
+                  On iPhone/iPad: tap <strong>Share</strong> → <strong>Add to Home Screen</strong>.
+                </p>
+                <button type="button" class="user-menu-link user-menu-button" data-notifications-target="permissionButton" data-action="notifications#enableBrowserNotifications">
+                  <%= icon "bell", size: 18 %><span data-notifications-label>Enable browser notifications</span>
+                </button>
                 <% if current_user.admin? %>
                   <%= link_to users_path, class: "user-menu-link" do %><%= icon "users", size: 18 %> Manage users<% end %>
                 <% end %>
-                <%= link_to destroy_user_session_path, method: :delete, class: "user-menu-link danger" do %><%= icon "logout", size: 18 %> Sign out<% end %>
+                <%= link_to destroy_user_session_path, data: { turbo_method: :delete }, class: "user-menu-link danger" do %><%= icon "logout", size: 18 %> Sign out<% end %>
               </div>
             </details>
           </header>
 
-          <main class="content">
+          <main class="content" id="main-content" tabindex="-1">
             <%= render "shared/flash" %>
             <%= yield %>
           </main>
         </div>
 
-        <nav class="bottom-nav">
-          <%= link_to dashboard_path, class: "bottom-link #{'active' if nav_active?("dashboard")}" do %>
+        <nav class="bottom-nav" aria-label="Mobile navigation">
+          <%= bottom_nav_link_to dashboard_path, "dashboard" do %>
             <%= icon "home", size: 22 %><span>Home</span>
           <% end %>
-          <%= link_to buildings_path, class: "bottom-link #{'active' if nav_active?("buildings")}" do %>
-            <%= icon "building", size: 22 %><span>Buildings</span>
+          <%= bottom_nav_link_to board_posts_path, "board_posts" do %>
+            <%= icon "chat", size: 22 %><span>Board</span>
           <% end %>
-          <%= link_to maintenance_requests_path, class: "bottom-link #{'active' if nav_active?("maintenance_requests")}" do %>
-            <%= icon "tools", size: 22 %><span>Requests</span>
+          <%= bottom_nav_link_to maintenance_requests_path, "maintenance_requests" do %>
+            <%= icon "tools", size: 22 %><span>Maintenance</span>
           <% end %>
-          <%= link_to notices_path, class: "bottom-link #{'active' if nav_active?("notices")}" do %>
+          <%= bottom_nav_link_to notices_path, "notices" do %>
             <%= icon "bell", size: 22 %><span>Notices</span>
           <% end %>
-          <%= link_to payments_path, class: "bottom-link #{'active' if nav_active?("payments")}" do %>
-            <%= icon "card", size: 22 %><span>Pay</span>
+          <%= bottom_nav_link_to payments_path, "payments" do %>
+            <%= icon "card", size: 22 %><span>Payments</span>
           <% end %>
         </nav>
       </div>
     <% else %>
-      <div class="auth-shell">
+      <div class="auth-shell" id="main-content" tabindex="-1">
         <div class="auth-brand">
           <span class="brand-mark">OC</span>
           <span class="brand-text">OpenCondo</span>
         </div>
         <%= render "shared/flash" %>
         <%= yield %>
-        <p class="auth-footer">Condominium management, simplified.</p>
+        <p class="auth-footer">Condominium management, simplified. Installable as an app.</p>
       </div>
     <% end %>
 
-    <script>
-      if ("serviceWorker" in navigator) {
-        window.addEventListener("load", function () {
-          navigator.serviceWorker.register("/service-worker.js", { scope: "/" }).catch(function () {});
-        });
-      }
-    </script>
+    <div class="pwa-toast" data-pwa-target="updateToast" role="status" hidden>
+      <%= icon "refresh", size: 18 %>
+      <span class="pwa-toast-text">A new version of OpenCondo is ready.</span>
+      <button type="button" class="btn btn-primary btn-sm" data-action="pwa#applyUpdate">Refresh</button>
+      <button type="button" class="icon-btn" data-action="pwa#dismissUpdate" aria-label="Dismiss update notice">
+        <%= icon "x", size: 16 %>
+      </button>
+    </div>
   </body>
 </html>

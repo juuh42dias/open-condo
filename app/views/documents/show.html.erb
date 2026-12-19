@@ -1,0 +1,65 @@
+<%= page_title @document.title, subtitle: "#{@document.category_label} · #{@document.building&.name || 'All buildings'}" do %>
+  <% if staff_user? %>
+    <%= link_to "Edit", edit_document_path(@document), class: "btn btn-secondary" %>
+    <%= button_to "Delete", @document, method: :delete, class: "btn btn-ghost", data: { turbo_confirm: "Delete this document?" } %>
+  <% end %>
+  <%= link_to "Back", documents_path, class: "btn btn-ghost" %>
+<% end %>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h2>Document details</h2>
+      <%= badge @document.published? ? "Published" : "Scheduled", @document.published? ? :green : :yellow %>
+    </div>
+    <% if @document.description.present? %>
+      <p class="detail-text"><%= @document.description %></p>
+    <% else %>
+      <p class="text-muted">No description provided.</p>
+    <% end %>
+    <div class="definition-list">
+      <div>
+        <div class="term">Category</div>
+        <div class="value"><%= @document.category_label %></div>
+      </div>
+      <div>
+        <div class="term">Building</div>
+        <div class="value"><%= @document.building ? link_to(@document.building.name, @document.building) : "All buildings (community-wide)" %></div>
+      </div>
+      <div>
+        <div class="term">Published</div>
+        <div class="value"><%= @document.published_at.strftime("%B %-d, %Y at %H:%M") %></div>
+      </div>
+      <div>
+        <div class="term">Uploaded by</div>
+        <div class="value"><%= @document.user&.name || "Management" %></div>
+      </div>
+      <div>
+        <div class="term">File</div>
+        <div class="value"><%= @document.file_name %></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2>Access</h2></div>
+    <p class="text-muted" style="font-size: 0.88rem;">Download the document or open the linked resource.</p>
+    <div class="stack">
+      <% if @document.file.attached? %>
+        <%= link_to rails_blob_path(@document.file, disposition: "attachment"), class: "btn btn-primary btn-block", data: { turbo: false } do %>
+          <%= icon "download", size: 18 %> Download <%= @document.file_name %>
+        <% end %>
+        <% if @document.file.content_type.to_s.start_with?("image/") %>
+          <div>
+            <%= image_tag url_for(@document.file), alt: @document.title, style: "width: 100%; border-radius: 12px; border: 1px solid var(--border);" %>
+          </div>
+        <% end %>
+      <% end %>
+      <% if @document.external_url.present? %>
+        <%= link_to @document.external_url, class: "btn btn-secondary btn-block", target: "_blank", rel: "noopener noreferrer" do %>
+          Open external link
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>

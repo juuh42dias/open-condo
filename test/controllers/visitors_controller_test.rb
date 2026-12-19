@@ -1,18 +1,20 @@
 require "test_helper"
 
 class VisitorsControllerTest < ActionDispatch::IntegrationTest
-  test "should get index" do
-    get visitors_index_url
+  test "resident lists and views visitors" do
+    sign_in users(:resident)
+    get visitors_path
+    assert_response :success
+    get visitor_path(visitors(:one))
     assert_response :success
   end
 
-  test "should get create" do
-    get visitors_create_url
-    assert_response :success
-  end
-
-  test "should get show" do
-    get visitors_show_url
-    assert_response :success
+  test "staff approving visitor notifies host" do
+    sign_in users(:admin)
+    assert_difference -> { users(:resident).notifications.count }, 1 do
+      patch approve_visitor_path(visitors(:two))
+    end
+    assert_redirected_to visitor_path(visitors(:two))
+    assert visitors(:two).reload.approved?
   end
 end

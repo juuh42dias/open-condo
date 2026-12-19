@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
-# Production Dockerfile for OpenCondo (Rails 7.2 + Sprockets + importmap).
-# No Node.js needed: JS ships via import maps, CSS via sassc-rails (native gem).
+# Production Dockerfile for OpenCondo (Rails 8.1 + Propshaft + importmap).
+# No Node.js needed: JS ships via import maps, CSS via Propshaft.
 
-ARG RUBY_VERSION=3.4.10
+ARG RUBY_VERSION=4.0.10
 FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 
 WORKDIR /rails

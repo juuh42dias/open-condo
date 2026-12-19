@@ -1,0 +1,79 @@
+# Simple Compose for local development.
+# Usage:
+#   docker compose up --build   # app -> http://localhost:3000 (seed logins in README)
+#   docker compose down         # stop
+#   docker compose down -v      # stop + wipe db/redis/gems
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: open_condo
+      POSTGRES_PASSWORD: open_condo
+      POSTGRES_DB: open_condo_development
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U open_condo -d open_condo_development"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redisdata:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: base
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    working_dir: /rails
+    environment:
+      RAILS_ENV: development
+      PGHOST: db
+      PGUSER: open_condo
+      PGPASSWORD: open_condo
+      REDIS_URL: redis://redis:6379/1
+      RAILS_MAX_THREADS: 5
+      RAILS_LOG_TO_STDOUT: "true"
+    volumes:
+      - .:/rails
+      - bundle:/usr/local/bundle
+    command: >
+      bash -c "
+        set -e;
+        if ! command -v pg_config >/dev/null 2>&1; then
+          apt-get update -qq && apt-get install --no-install-recommends -y build-essential git libpq-dev pkg-config 2>&1 | tail -5;
+        fi;
+        bundle install --jobs 4;
+        bundle exec rails db:prepare;
+        rm -f tmp/pids/server.pid;
+        bundle exec rails server -b 0.0.0.0 -p 3000
+      "
+    stdin_open: true
+    tty: true
+
+volumes:
+  pgdata:
+  redisdata:
+  bundle:

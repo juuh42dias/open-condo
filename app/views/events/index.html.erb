@@ -1,0 +1,99 @@
+<%= page_title "Community Events", subtitle: "Gatherings, meetings and activities in your buildings" do %>
+  <%= link_to events_path(format: :ics), class: "btn btn-secondary", data: { turbo: false } do %>
+    <%= icon "download", size: 18 %> Export .ics
+  <% end %>
+  <% if staff_user? %>
+    <%= link_to new_event_path, class: "btn btn-primary" do %><%= icon "plus", size: 18 %> New event<% end %>
+  <% end %>
+<% end %>
+
+<div class="filters">
+  <%= link_to "All", events_path, class: "filter-chip #{'active' if params[:category].blank?}" %>
+  <% Event::CATEGORIES.each do |category| %>
+    <%= link_to category.titleize, events_path(category: category), class: "filter-chip #{'active' if params[:category] == category}" %>
+  <% end %>
+</div>
+
+<%= form_with url: events_path, method: :get, class: "filters" do |f| %>
+  <%= hidden_field_tag :category, params[:category] if params[:category].present? %>
+  <div class="search-form">
+    <%= text_field_tag :q, params[:q], class: "form-control", placeholder: "Search events…", "aria-label": "Search events" %>
+  </div>
+  <button type="submit" class="btn btn-secondary"><%= icon "search", size: 16 %> Search</button>
+  <% if params[:q].present? %>
+    <%= link_to "Clear", events_path(category: params[:category]), class: "btn btn-ghost" %>
+  <% end %>
+<% end %>
+
+<div class="section-heading">
+  <h2>Upcoming</h2>
+  <span class="text-muted" style="font-size: 0.83rem;"><%= pluralize(@upcoming_events.size, "event") %></span>
+</div>
+
+<% if @upcoming_events.any? %>
+  <div class="grid grid-cards">
+    <% @upcoming_events.each do |event| %>
+      <div class="card">
+        <div class="flex-row" style="align-items: flex-start; gap: 12px;">
+          <div class="event-date">
+            <span class="month"><%= event.starts_at.strftime("%b") %></span>
+            <span class="day"><%= event.starts_at.strftime("%-d") %></span>
+          </div>
+          <div style="flex: 1; min-width: 0;">
+            <h2 style="font-size: 1.02rem; margin-bottom: 2px;"><%= link_to event.title, event %></h2>
+            <div class="list-meta">
+              <span><%= event.category_label %></span>
+              <span><%= event.building.name %></span>
+            </div>
+          </div>
+        </div>
+        <p class="text-muted" style="font-size: 0.86rem; margin-top: 10px;"><%= truncate(event.description.to_s, length: 120).presence || "Join your neighbours for this community event." %></p>
+        <div class="kv-inline">
+          <span><%= icon "clock", size: 14 %> <%= event.when_label %></span>
+          <% if event.location.present? %>
+            <span><%= icon "pin", size: 14 %> <%= event.location %></span>
+          <% end %>
+        </div>
+        <div class="flex-between" style="margin-top: 14px;">
+          <span class="pill-group">
+            <span class="badge badge-blue"><%= event.going_count %> going</span>
+            <% if event.capacity.present? %>
+              <span class="badge badge-gray"><%= event.spots_left %> spots left</span>
+            <% end %>
+          </span>
+          <%= link_to "Details & RSVP", event, class: "btn btn-secondary btn-sm" %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <div class="card">
+    <%= render "shared/empty_state", icon_name: "calendar", title: "No upcoming events", message: "Community events will be posted here. Check back soon!", action_label: (staff_user? ? "New event" : nil), action_path: (staff_user? ? new_event_path : nil) %>
+  </div>
+<% end %>
+
+<% if @past_events.any? %>
+  <div class="section-heading">
+    <h2>Past events</h2>
+  </div>
+  <div class="card">
+    <div class="list">
+      <% @past_events.each do |event| %>
+        <%= link_to event, class: "list-item" do %>
+          <div class="list-main">
+            <div class="list-title"><%= event.title %></div>
+            <div class="list-meta">
+              <span><%= event.when_label %></span>
+              <span><%= event.building.name %></span>
+              <span><%= event.going_count %> attended</span>
+            </div>
+          </div>
+          <div class="list-trailing">
+            <span class="badge badge-gray">Past</span>
+            <%= icon "chevron", size: 18, extra_class: "text-muted" %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+<% end %>

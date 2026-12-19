@@ -16,6 +16,11 @@ class NoticesController < ApplicationController
     @notice = current_user.notices.new(notice_params)
 
     if @notice.save
+      if @notice.published_at <= Time.current
+        notify_building
+      else
+        NoticePublishedJob.set(wait_until: @notice.published_at).perform_later(@notice.id)
+      end
       redirect_to @notice, notice: "Notice published."
     else
       render :new, status: :unprocessable_entity
@@ -45,5 +50,15 @@ class NoticesController < ApplicationController
 
   def notice_params
     params.require(:notice).permit(:title, :content, :priority, :building_id, :published_at, :expires_at)
+  end
+
+  def notify_building
+    Notification.notify_many(
+      User.residents_and_owners_of_building(@notice.building_id),
+      title: "New notice: #{@notice.title}",
+      body: @notice.content.truncate(140),
+      link: notice_path(@notice),
+      category: "notice"
+    )
   end
 end

@@ -35,6 +35,19 @@
         <div class="term">Reported on</div>
         <div class="value"><%= @maintenance_request.created_at.strftime("%b %-d, %Y %H:%M") %></div>
       </div>
+      <div>
+        <div class="term">Assigned to</div>
+        <div class="value"><%= @maintenance_request.assignment_label %></div>
+      </div>
+      <% if @maintenance_request.estimated_cost.present? || @maintenance_request.actual_cost.present? %>
+        <div>
+          <div class="term">Costs</div>
+          <div class="value">
+            <%= @maintenance_request.estimated_cost.present? ? "Est. #{money(@maintenance_request.estimated_cost)}" : "No estimate" %>
+            · <%= @maintenance_request.actual_cost.present? ? "Actual #{money(@maintenance_request.actual_cost)}" : "No final cost" %>
+          </div>
+        </div>
+      <% end %>
       <% if @maintenance_request.completed_at.present? %>
         <div>
           <div class="term">Completed</div>
@@ -59,6 +72,41 @@
     <% if staff_user? || @maintenance_request.user == current_user %>
       <div class="btn-row" style="margin-top: 16px;">
         <%= link_to "Edit request", edit_maintenance_request_path(@maintenance_request), class: "btn btn-secondary btn-sm" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<% comments = @maintenance_request.comments_for(current_user) %>
+<div class="card">
+  <div class="card-header">
+    <h2>Updates &amp; conversation</h2>
+    <span class="badge badge-gray"><%= comments.size %></span>
+  </div>
+
+  <% if comments.any? %>
+    <div class="comment-thread">
+      <% comments.each do |comment| %>
+        <%= render "maintenance_comments/comment", comment: comment %>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="text-muted mb-0" style="font-size: 0.88rem;">No updates yet. Post a message to coordinate with management or the assigned team.</p>
+  <% end %>
+
+  <div class="comment-form">
+    <%= form_with model: [@maintenance_request, (@comment || MaintenanceComment.new)], class: "form" do |f| %>
+      <div class="form-group">
+        <%= f.label :body, "Add an update", class: "form-label" %>
+        <%= f.text_area :body, class: "form-control", rows: 3, placeholder: "Share progress, ask a question or post a note…", required: true %>
+      </div>
+      <% if staff_user? %>
+        <label class="checkbox-row">
+          <%= f.check_box :internal %> Internal note (hidden from residents)
+        </label>
+      <% end %>
+      <div class="form-actions">
+        <%= f.submit "Post update", class: "btn btn-primary" %>
       </div>
     <% end %>
   </div>

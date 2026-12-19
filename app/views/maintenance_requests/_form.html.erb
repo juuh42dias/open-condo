@@ -27,6 +27,36 @@
     <%= f.text_area :description, class: "form-control", rows: 5, placeholder: "Describe the problem in detail", required: true %>
   </div>
 
+  <% if staff_user? %>
+    <div class="card" style="box-shadow: none; background: var(--slate-50);">
+      <div class="card-header"><h3>Assignment &amp; costs</h3></div>
+      <div class="form-row">
+        <div class="form-group">
+          <%= f.label :status, class: "form-label" %>
+          <%= f.select :status, MaintenanceRequest::STATUSES.map { |s| [s.tr("_", " ").titleize, s] }, {}, class: "form-control" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :assigned_to_id, "Assigned staff", class: "form-label" %>
+          <%= f.collection_select :assigned_to_id, User.staff.ordered, :id, :name, { include_blank: "Unassigned" }, class: "form-control" %>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <%= f.label :vendor_name, "Vendor", class: "form-label" %>
+          <%= f.text_field :vendor_name, class: "form-control", placeholder: "Vendor or contractor name" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :estimated_cost, "Estimated cost", class: "form-label" %>
+          <%= f.number_field :estimated_cost, class: "form-control", step: "0.01", min: 0 %>
+        </div>
+      </div>
+      <div class="form-group">
+        <%= f.label :actual_cost, "Actual cost", class: "form-label" %>
+        <%= f.number_field :actual_cost, class: "form-control", step: "0.01", min: 0 %>
+      </div>
+    </div>
+  <% end %>
+
   <div class="form-actions">
     <%= f.submit submit_label, class: "btn btn-primary" %>
     <%= link_to "Cancel", (maintenance_request.persisted? ? maintenance_request : maintenance_requests_path), class: "btn btn-ghost" %>

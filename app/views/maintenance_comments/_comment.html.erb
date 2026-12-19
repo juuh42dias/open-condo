@@ -1,0 +1,15 @@
+<div class="comment <%= 'is-internal' if comment.internal? %>" id="<%= dom_id(comment) %>">
+  <span class="avatar"><%= initials_for(comment.user) %></span>
+  <div class="comment-main">
+    <div class="comment-header">
+      <strong><%= comment.user.name %></strong>
+      <% if comment.user.staff? %><span class="badge badge-purple">Staff</span><% end %>
+      <% if comment.internal? %><span class="badge badge-yellow">Internal note</span><% end %>
+      <span><%= time_ago_in_words(comment.created_at) %> ago</span>
+      <% if comment.deletable_by?(current_user) %>
+        <%= button_to "Delete", maintenance_request_maintenance_comment_path(comment.maintenance_request, comment), method: :delete, class: "btn btn-ghost btn-sm", form: { style: "margin-left: auto;" }, data: { turbo_confirm: "Delete this comment?" } %>
+      <% end %>
+    </div>
+    <div class="comment-body detail-text"><%= comment.body %></div>
+  </div>
+</div>

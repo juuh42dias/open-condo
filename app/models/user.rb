@@ -16,6 +16,16 @@ class User < ApplicationRecord
   has_many :reported_violations, class_name: "Violation", foreign_key: :reported_by_id, dependent: :nullify
   has_many :polls, dependent: :destroy
   has_many :votes, dependent: :destroy
+  has_many :notifications, dependent: :destroy
+  has_many :documents, dependent: :destroy
+  has_many :events, dependent: :destroy
+  has_many :event_rsvps, dependent: :destroy
+  has_many :board_posts, dependent: :destroy
+  has_many :board_comments, dependent: :destroy
+  has_many :vehicles, dependent: :destroy
+  has_many :expenses, dependent: :destroy
+  has_many :maintenance_comments, dependent: :destroy
+  has_many :assigned_maintenance_requests, class_name: "MaintenanceRequest", foreign_key: :assigned_to_id, dependent: :nullify
 
   validates :name, presence: true, length: { minimum: 2 }
   validates :role, presence: true, inclusion: { in: ROLES }
@@ -23,6 +33,14 @@ class User < ApplicationRecord
 
   scope :staff, -> { where(role: %w[admin manager]) }
   scope :ordered, -> { order(:name) }
+
+  # Every resident or owner attached to a unit in the given building.
+  def self.residents_and_owners_of_building(building_id)
+    unit_ids = Unit.where(building_id: building_id).select(:id)
+    resident_ids = Resident.where(unit_id: unit_ids).select(:user_id)
+    owner_ids = Owner.joins(:ownerships).where(ownerships: { unit_id: unit_ids }).select(:user_id)
+    where(id: resident_ids).or(where(id: owner_ids))
+  end
 
   def self.roles
     ROLES

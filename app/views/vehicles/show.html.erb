@@ -1,0 +1,90 @@
+<%= page_title @vehicle.description, subtitle: "#{@vehicle.license_plate} · Unit #{@vehicle.unit.unit_number}" do %>
+  <% if staff_user? && @vehicle.pending? %>
+    <%= button_to "Reject", reject_vehicle_path(@vehicle), method: :patch, class: "btn btn-ghost", data: { turbo_confirm: "Reject this parking permit request?" } %>
+  <% end %>
+  <% if staff_user? || @vehicle.user_id == current_user.id %>
+    <%= link_to "Edit", edit_vehicle_path(@vehicle), class: "btn btn-secondary" %>
+    <%= button_to "Remove", @vehicle, method: :delete, class: "btn btn-ghost", data: { turbo_confirm: "Remove this vehicle?" } %>
+  <% end %>
+  <%= link_to "Back", vehicles_path, class: "btn btn-ghost" %>
+<% end %>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h2>Vehicle details</h2>
+      <%= status_badge @vehicle %>
+    </div>
+    <div class="definition-list">
+      <div>
+        <div class="term">Make & model</div>
+        <div class="value"><%= @vehicle.make %> <%= @vehicle.model %></div>
+      </div>
+      <div>
+        <div class="term">Color</div>
+        <div class="value"><%= @vehicle.color %></div>
+      </div>
+      <div>
+        <div class="term">License plate</div>
+        <div class="value"><%= @vehicle.license_plate %></div>
+      </div>
+      <div>
+        <div class="term">Type</div>
+        <div class="value"><%= @vehicle.vehicle_type_label %></div>
+      </div>
+      <div>
+        <div class="term">Parking spot</div>
+        <div class="value"><%= @vehicle.parking_spot.presence || "Not assigned" %></div>
+      </div>
+      <div>
+        <div class="term">Permit expires</div>
+        <div class="value"><%= @vehicle.permit_expires_on ? @vehicle.permit_expires_on.strftime("%B %-d, %Y") : "—" %></div>
+      </div>
+      <% if @vehicle.notes.present? %>
+        <div>
+          <div class="term">Notes</div>
+          <div class="value detail-text"><%= @vehicle.notes %></div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="card-header"><h2>Unit & owner</h2></div>
+      <div class="definition-list">
+        <div>
+          <div class="term">Building</div>
+          <div class="value"><%= link_to @vehicle.unit.building.name, @vehicle.unit.building %></div>
+        </div>
+        <div>
+          <div class="term">Unit</div>
+          <div class="value"><%= link_to @vehicle.unit.unit_number, [@vehicle.unit.building, @vehicle.unit] %></div>
+        </div>
+        <div>
+          <div class="term">Registered by</div>
+          <div class="value"><%= @vehicle.user&.name || "—" %></div>
+        </div>
+        <div>
+          <div class="term">Registered on</div>
+          <div class="value"><%= @vehicle.created_at.strftime("%B %-d, %Y") %></div>
+        </div>
+      </div>
+    </div>
+
+    <% if staff_user? && @vehicle.pending? %>
+      <div class="card">
+        <div class="card-header"><h2>Approve permit</h2></div>
+        <%= form_with url: approve_vehicle_path(@vehicle), method: :patch, class: "form" do |f| %>
+          <div class="form-group">
+            <%= label_tag :parking_spot, "Assign parking spot (optional)", class: "form-label" %>
+            <%= text_field_tag :parking_spot, @vehicle.parking_spot, class: "form-control", placeholder: "e.g. B2-14" %>
+          </div>
+          <div class="form-actions">
+            <%= f.submit "Approve permit", class: "btn btn-success" %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

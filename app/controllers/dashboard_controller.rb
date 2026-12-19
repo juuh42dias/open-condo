@@ -5,6 +5,7 @@ class DashboardController < ApplicationController
     @notices = Notice.active.by_priority.limit(5)
     @open_requests = MaintenanceRequest.open_requests.by_priority
     @upcoming_reservations = Reservation.upcoming.limit(5)
+    @upcoming_events = Event.upcoming.includes(:building).limit(4)
 
     if staff_user?
       @pending_visitors = Visitor.pending_approval.ordered.limit(5)
@@ -26,6 +27,7 @@ class DashboardController < ApplicationController
       @my_violations = Violation.for_units(current_user.units.select(:id)).open_cases.ordered.limit(5)
       building_ids = current_user.units.select(:building_id)
       @open_polls = Poll.open_polls.where(building_id: building_ids).ordered.limit(5)
+      @upcoming_events = Event.for_buildings(building_ids).upcoming.includes(:building).limit(4)
     end
   end
 end

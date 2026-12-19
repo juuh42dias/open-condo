@@ -5,18 +5,24 @@
 <% end %>
 
 <% if staff_user? %>
-  <div class="card" style="margin-bottom:16px;">
-    <div class="card-header"><h2>Automations</h2><span class="text-muted">Buildium-style billing</span></div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <%= form_with url: generate_monthly_payments_path, method: :post, style: "display:flex; gap:8px;" do |f| %>
-        <%= number_field_tag :amount, 500, step: "0.01", min: 1, class: "form-control", style: "max-width:140px;" %>
-        <%= f.submit "Generate monthly fees", class: "btn btn-secondary btn-sm" %>
+  <div class="card billing-card">
+    <div class="card-header"><h2>Billing tools</h2><span class="text-muted">Monthly dues and collections</span></div>
+    <div class="billing-tools">
+      <%= form_with url: generate_monthly_payments_path, method: :post, class: "billing-tool-form" do |f| %>
+        <div class="form-group">
+          <%= label_tag :amount, "Monthly fee per unit", class: "form-label" %>
+          <div class="input-group">
+            <span class="input-prefix" aria-hidden="true">$</span>
+            <%= number_field_tag :amount, 500, step: "0.01", min: 1, required: true, class: "form-control" %>
+          </div>
+        </div>
+        <%= f.submit "Generate monthly fees", class: "btn btn-secondary", data: { turbo_confirm: "Generate monthly fees for every eligible unit this month?" } %>
       <% end %>
-      <%= button_to "Sweep overdue", mark_overdue_payments_path, method: :post, class: "btn btn-ghost btn-sm" %>
-      <%= button_to "Apply 2% late fees", apply_late_fees_payments_path, method: :post, class: "btn btn-ghost btn-sm" %>
+      <%= button_to "Mark past-due charges overdue", mark_overdue_payments_path, method: :post, class: "btn btn-ghost", form_class: "billing-tool-form", data: { turbo_confirm: "Mark all past-due unpaid charges as overdue?" } %>
+      <%= button_to "Apply 2% late fees", apply_late_fees_payments_path, method: :post, class: "btn btn-ghost", form_class: "billing-tool-form", data: { turbo_confirm: "Apply a 2% late fee to every overdue charge?" } %>
     </div>
     <% if @summary %>
-      <div class="list-meta" style="margin-top:8px;">
+      <div class="list-meta billing-summary">
         <span>Collection rate <%= @summary[:collection_rate] %>%</span>
         <span>Overdue <%= money(@summary[:overdue_total]) %> (<%= @summary[:overdue_count] %>)</span>
       </div>
@@ -84,6 +90,6 @@
       </table>
     </div>
   <% else %>
-    <%= render "shared/empty_state", icon_name: "card", title: "No payments", message: "There are no charges to show yet.", action_label: (staff_user? ? "Add charge" : nil), action_path: (staff_user? ? new_payment_path : nil) %>
+    <%= render "shared/empty_state", icon_name: "card", title: "No payments", message: (staff_user? ? "Add the first charge to start tracking dues." : "There are no charges to show yet.") %>
   <% end %>
 </div>

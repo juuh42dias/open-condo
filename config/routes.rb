@@ -23,8 +23,9 @@ Rails.application.routes.draw do
     end
   end
 
-  # Maintenance requests
+  # Maintenance requests + comments/updates
   resources :maintenance_requests do
+    resources :maintenance_comments, only: %i[create destroy]
     member do
       patch :start
       patch :complete
@@ -83,6 +84,51 @@ Rails.application.routes.draw do
       post :vote
       patch :close
       patch :reopen
+    end
+  end
+
+  # In-app notification center (+ JSON feed consumed by the PWA)
+  resources :notifications, only: %i[index] do
+    member do
+      patch :mark_read
+    end
+    collection do
+      patch :mark_all_read
+      get :feed
+    end
+  end
+
+  # Document library (bylaws, minutes, financials, forms)
+  resources :documents
+
+  # Community events + RSVP
+  resources :events do
+    member do
+      post :rsvp
+    end
+  end
+
+  # Community board / classifieds
+  resources :board_posts do
+    resources :board_comments, only: %i[create destroy]
+    member do
+      patch :toggle_pin
+    end
+  end
+
+  # Parking & vehicle permits
+  resources :vehicles do
+    member do
+      patch :approve
+      patch :reject
+    end
+  end
+
+  # Building expenses + reports (staff only)
+  resources :expenses, except: %i[show]
+  resources :reports, only: %i[index] do
+    collection do
+      get :export
     end
   end
 
