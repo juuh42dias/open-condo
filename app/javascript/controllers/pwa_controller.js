@@ -43,7 +43,7 @@ export default class extends Controller {
 
     const register = () => {
       navigator.serviceWorker
-        .register("/service-worker.js", { scope: "/" })
+        .register("/service-worker.js?v=3", { scope: "/" })
         .then((registration) => {
           this.registration = registration
 
