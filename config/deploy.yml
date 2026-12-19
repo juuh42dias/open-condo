@@ -8,6 +8,9 @@
 service: open-condo
 image: juuh42dias/open-condo
 
+# Allow time for db:prepare + Puma/Solid Queue boot on deploy
+deploy_timeout: 90
+
 servers:
   web:
     hosts:
