@@ -35,15 +35,19 @@ class Document < ApplicationRecord
   end
 
   def category_label
-    category.to_s.tr("_", " ").titleize
+    I18n.t("enums.document.category.#{category}", default: category.to_s.tr("_", " ").titleize)
   end
 
   def file_name
     return file.filename.to_s if file.attached?
 
-    external_url.present? ? URI.parse(external_url).host.to_s.presence || external_url : "No file"
+    if external_url.present?
+      URI.parse(external_url).host.to_s.presence || external_url
+    else
+      I18n.t("common.no_file")
+    end
   rescue URI::InvalidURIError
-    external_url.presence || "No file"
+    external_url.presence || I18n.t("common.no_file")
   end
 
   def file_kind
@@ -52,11 +56,15 @@ class Document < ApplicationRecord
     "LINK"
   end
 
+  def attachment_label
+    file.attached? ? file_name : I18n.t("common.external_link")
+  end
+
   private
 
   def file_or_link_present
     return if file.attached? || external_url.present?
 
-    errors.add(:base, "Attach a file or provide an external link.")
+    errors.add(:base, :file_or_link_required)
   end
 end

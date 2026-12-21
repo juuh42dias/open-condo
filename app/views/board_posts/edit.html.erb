@@ -1,5 +1,5 @@
-<%= page_title "Edit post", subtitle: "Update your community board post" %>
+<%= page_title t("board_posts.edit.title"), subtitle: t("board_posts.edit.subtitle") %>
 
 <div class="card">
-  <%= render "form", post: @post, buildings: @buildings, submit_label: "Save changes" %>
+  <%= render "form", post: @post, buildings: @buildings, submit_label: t("common.save_changes") %>
 </div>

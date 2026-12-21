@@ -1,7 +1,7 @@
 <% if staff_user? %>
-  <%= page_title "Dashboard", subtitle: "Your community at a glance" do %>
-    <%= link_to new_notice_path, class: "btn btn-secondary" do %><%= icon "bell", size: 18 %> New notice<% end %>
-    <%= link_to new_maintenance_request_path, class: "btn btn-primary" do %><%= icon "plus", size: 18 %> New request<% end %>
+  <%= page_title t("dashboard.index.staff_title"), subtitle: t("dashboard.index.staff_subtitle") do %>
+    <%= link_to new_notice_path, class: "btn btn-secondary" do %><%= icon "bell", size: 18 %> <%= t("dashboard.index.new_notice") %><% end %>
+    <%= link_to new_maintenance_request_path, class: "btn btn-primary" do %><%= icon "plus", size: 18 %> <%= t("dashboard.index.new_request") %><% end %>
   <% end %>
 
   <div class="grid grid-stats">
@@ -9,32 +9,32 @@
       <span class="stat-icon"><%= icon "building" %></span>
       <div class="stat-body">
         <div class="stat-value"><%= @buildings.count %></div>
-        <div class="stat-label">Buildings</div>
-        <div class="stat-hint"><%= @units.count %> units total</div>
+        <div class="stat-label"><%= t("common.buildings") %></div>
+        <div class="stat-hint"><%= t("dashboard.index.units_total", count: @units.count) %></div>
       </div>
     </div>
     <div class="stat-card">
       <span class="stat-icon teal"><%= icon "home" %></span>
       <div class="stat-body">
         <div class="stat-value"><%= @units.occupied.count %></div>
-        <div class="stat-label">Occupied units</div>
-        <div class="stat-hint"><%= @units.available.count %> available</div>
+        <div class="stat-label"><%= t("dashboard.index.occupied_units") %></div>
+        <div class="stat-hint"><%= t("dashboard.index.available_units", count: @units.available.count) %></div>
       </div>
     </div>
     <div class="stat-card">
       <span class="stat-icon yellow"><%= icon "tools" %></span>
       <div class="stat-body">
         <div class="stat-value"><%= @maintenance_count %></div>
-        <div class="stat-label">Open requests</div>
-        <%= link_to "Review", maintenance_requests_path, class: "card-link" %>
+        <div class="stat-label"><%= t("dashboard.index.open_requests") %></div>
+        <%= link_to t("dashboard.index.review"), maintenance_requests_path, class: "card-link" %>
       </div>
     </div>
     <div class="stat-card">
       <span class="stat-icon red"><%= icon "card" %></span>
       <div class="stat-body">
         <div class="stat-value"><%= money(@payments_due_total) %></div>
-        <div class="stat-label">Pending charges</div>
-        <div class="stat-hint"><%= @overdue_payments.count %> overdue</div>
+        <div class="stat-label"><%= t("dashboard.index.pending_charges") %></div>
+        <div class="stat-hint"><%= t("dashboard.index.overdue_count", count: @overdue_payments.count) %></div>
       </div>
     </div>
   </div>
@@ -42,8 +42,8 @@
   <div class="grid grid-cards dashboard-grid">
     <div class="card">
       <div class="card-header">
-        <h2>Open maintenance</h2>
-        <%= link_to "All requests", maintenance_requests_path, class: "card-link" %>
+        <h2><%= t("dashboard.index.open_maintenance") %></h2>
+        <%= link_to t("dashboard.index.all_requests"), maintenance_requests_path, class: "card-link" %>
       </div>
       <% if @open_requests.any? %>
         <div class="list">
@@ -52,7 +52,7 @@
               <div class="list-main">
                 <div class="list-title"><%= request.title %></div>
                 <div class="list-meta">
-                  <span>Unit <%= request.unit.unit_number %></span>
+                  <span><%= t("dashboard.index.unit_number", number: request.unit.unit_number) %></span>
                   <span><%= request.user.name %></span>
                 </div>
               </div>
@@ -61,15 +61,15 @@
           <% end %>
         </div>
       <% else %>
-        <%= render "shared/empty_state", icon_name: "check", title: "No open requests", message: "Everything is under control." %>
+        <%= render "shared/empty_state", icon_name: "check", title: t("dashboard.index.no_open_requests_title"), message: t("dashboard.index.no_open_requests_message") %>
       <% end %>
     </div>
 
     <div>
       <div class="card">
         <div class="card-header">
-          <h2>Pending visitors</h2>
-          <%= link_to "All visitors", visitors_path, class: "card-link" %>
+          <h2><%= t("dashboard.index.pending_visitors") %></h2>
+          <%= link_to t("dashboard.index.all_visitors"), visitors_path, class: "card-link" %>
         </div>
         <% if @pending_visitors.any? %>
           <div class="list">
@@ -77,21 +77,21 @@
               <%= link_to visitor, class: "list-item" do %>
                 <div class="list-main">
                   <div class="list-title"><%= visitor.name %></div>
-                  <div class="list-meta"><span>Unit <%= visitor.unit&.unit_number %></span><span><%= visitor.visit_date %></span></div>
+                  <div class="list-meta"><span><%= t("dashboard.index.unit_number", number: visitor.unit&.unit_number) %></span><span><%= visitor.visit_date ? l(visitor.visit_date, format: :short) : "—" %></span></div>
                 </div>
                 <div class="list-trailing"><%= status_badge visitor %></div>
               <% end %>
             <% end %>
           </div>
         <% else %>
-          <%= render "shared/empty_state", icon_name: "door", title: "No pending visitors", message: "Nothing waiting for approval." %>
+          <%= render "shared/empty_state", icon_name: "door", title: t("dashboard.index.no_pending_visitors_title"), message: t("dashboard.index.no_pending_visitors_message") %>
         <% end %>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h2>Active notices</h2>
-          <%= link_to "All notices", notices_path, class: "card-link" %>
+          <h2><%= t("dashboard.index.active_notices") %></h2>
+          <%= link_to t("dashboard.index.all_notices"), notices_path, class: "card-link" %>
         </div>
         <% if @notices.any? %>
           <div class="list">
@@ -99,47 +99,47 @@
               <%= link_to notice, class: "list-item" do %>
                 <div class="list-main">
                   <div class="list-title"><%= notice.title %></div>
-                  <div class="list-meta"><span><%= notice.building.name %></span><span><%= notice.published_at.strftime("%b %-d") %></span></div>
+                  <div class="list-meta"><span><%= notice.building.name %></span><span><%= l(notice.published_at, format: :day_month) %></span></div>
                 </div>
                 <div class="list-trailing"><%= status_badge notice %></div>
               <% end %>
             <% end %>
           </div>
         <% else %>
-          <%= render "shared/empty_state", icon_name: "bell", title: "No active notices", message: "Post one to keep everyone informed.", action_label: "New notice", action_path: new_notice_path %>
+          <%= render "shared/empty_state", icon_name: "bell", title: t("dashboard.index.no_active_notices_title"), message: t("dashboard.index.no_active_notices_message"), action_label: t("notices.index.new"), action_path: new_notice_path %>
         <% end %>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h2>Upcoming events</h2>
-          <%= link_to "All events", events_path, class: "card-link" %>
+          <h2><%= t("dashboard.index.upcoming_events") %></h2>
+          <%= link_to t("dashboard.index.all_events"), events_path, class: "card-link" %>
         </div>
         <% if @upcoming_events.any? %>
           <div class="list">
             <% @upcoming_events.each do |event| %>
               <%= link_to event, class: "list-item" do %>
                 <span class="event-date" style="width: 46px; height: 50px;">
-                  <span class="month"><%= event.starts_at.strftime("%b") %></span>
-                  <span class="day" style="font-size: 1.05rem;"><%= event.starts_at.strftime("%-d") %></span>
+                  <span class="month"><%= l(event.starts_at, format: :month) %></span>
+                  <span class="day" style="font-size: 1.05rem;"><%= event.starts_at.day %></span>
                 </span>
                 <div class="list-main">
                   <div class="list-title"><%= event.title %></div>
-                  <div class="list-meta"><span><%= event.starts_at.strftime("%H:%M") %></span><span><%= event.building.name %></span></div>
+                  <div class="list-meta"><span><%= l(event.starts_at, format: :time_only) %></span><span><%= event.building.name %></span></div>
                 </div>
-                <div class="list-trailing"><%= badge "#{event.going_count} going", :blue %></div>
+                <div class="list-trailing"><%= badge t("events.index.going", count: event.going_count), :blue %></div>
               <% end %>
             <% end %>
           </div>
         <% else %>
-          <%= render "shared/empty_state", icon_name: "calendar", title: "No upcoming events", message: "Community events will appear here once scheduled." %>
+          <%= render "shared/empty_state", icon_name: "calendar", title: t("dashboard.index.no_upcoming_events_title"), message: t("dashboard.index.no_upcoming_events_message") %>
         <% end %>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h2>Parcels awaiting pickup (<%= @awaiting_packages_count %>)</h2>
-          <%= link_to "All packages", packages_path, class: "card-link" %>
+          <h2><%= t("dashboard.index.parcels_awaiting", count: @awaiting_packages_count) %></h2>
+          <%= link_to t("dashboard.index.all_packages"), packages_path, class: "card-link" %>
         </div>
         <% if @awaiting_packages.any? %>
           <div class="list">
@@ -147,21 +147,21 @@
               <%= link_to package, class: "list-item" do %>
                 <div class="list-main">
                   <div class="list-title"><%= package.recipient_name %></div>
-                  <div class="list-meta"><span>Unit <%= package.unit&.unit_number %></span><span><%= package.carrier.presence || "No carrier" %></span></div>
+                  <div class="list-meta"><span><%= t("dashboard.index.unit_number", number: package.unit&.unit_number) %></span><span><%= package.carrier.presence || t("dashboard.index.no_carrier") %></span></div>
                 </div>
                 <div class="list-trailing"><%= status_badge package %></div>
               <% end %>
             <% end %>
           </div>
         <% else %>
-          <%= render "shared/empty_state", icon_name: "package", title: "No parcels waiting", message: "Front desk log is clear." %>
+          <%= render "shared/empty_state", icon_name: "package", title: t("dashboard.index.no_packages_title"), message: t("dashboard.index.no_packages_message") %>
         <% end %>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h2>Open violations (<%= @open_violations_count %>)</h2>
-          <%= link_to "All violations", violations_path, class: "card-link" %>
+          <h2><%= t("dashboard.index.open_violations", count: @open_violations_count) %></h2>
+          <%= link_to t("dashboard.index.all_violations"), violations_path, class: "card-link" %>
         </div>
         <% if @open_violations.any? %>
           <div class="list">
@@ -169,21 +169,21 @@
               <%= link_to violation, class: "list-item" do %>
                 <div class="list-main">
                   <div class="list-title"><%= violation.title %></div>
-                  <div class="list-meta"><span>Unit <%= violation.unit&.unit_number %></span><span><%= violation.severity_label %></span></div>
+                  <div class="list-meta"><span><%= t("dashboard.index.unit_number", number: violation.unit&.unit_number) %></span><span><%= violation.severity_label %></span></div>
                 </div>
                 <div class="list-trailing"><%= status_badge violation %></div>
               <% end %>
             <% end %>
           </div>
         <% else %>
-          <%= render "shared/empty_state", icon_name: "shield", title: "No open violations", message: "Community rules are being followed." %>
+          <%= render "shared/empty_state", icon_name: "shield", title: t("dashboard.index.no_open_violations_title"), message: t("dashboard.index.no_open_violations_message") %>
         <% end %>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h2>Active polls</h2>
-          <%= link_to "All polls", polls_path, class: "card-link" %>
+          <h2><%= t("dashboard.index.active_polls") %></h2>
+          <%= link_to t("dashboard.index.all_polls"), polls_path, class: "card-link" %>
         </div>
         <% if @active_polls.any? %>
           <div class="list">
@@ -191,21 +191,21 @@
               <%= link_to poll, class: "list-item" do %>
                 <div class="list-main">
                   <div class="list-title"><%= poll.title %></div>
-                  <div class="list-meta"><span><%= poll.building&.name %></span><span><%= poll.total_votes %> votes</span></div>
+                  <div class="list-meta"><span><%= poll.building&.name %></span><span><%= t("polls.index.votes", count: poll.total_votes) %></span></div>
                 </div>
                 <div class="list-trailing"><%= status_badge poll %></div>
               <% end %>
             <% end %>
           </div>
         <% else %>
-          <%= render "shared/empty_state", icon_name: "vote", title: "No active polls", message: "Publish a survey or e-vote.", action_label: "New poll", action_path: new_poll_path %>
+          <%= render "shared/empty_state", icon_name: "vote", title: t("dashboard.index.no_active_polls_title"), message: t("dashboard.index.no_active_polls_message"), action_label: t("polls.index.new"), action_path: new_poll_path %>
         <% end %>
       </div>
     </div>
   </div>
 <% else %>
-  <%= page_title "Hello, #{current_user.name.split.first}", subtitle: "Here is what is happening in your community" do %>
-    <%= link_to new_maintenance_request_path, class: "btn btn-primary" do %><%= icon "plus", size: 18 %> New request<% end %>
+  <%= page_title t("dashboard.index.greeting", name: current_user.name.split.first), subtitle: t("dashboard.index.resident_subtitle") do %>
+    <%= link_to new_maintenance_request_path, class: "btn btn-primary" do %><%= icon "plus", size: 18 %> <%= t("dashboard.index.new_request") %><% end %>
   <% end %>
 
   <div class="grid grid-stats">
@@ -213,24 +213,24 @@
       <span class="stat-icon yellow"><%= icon "tools" %></span>
       <div class="stat-body">
         <div class="stat-value"><%= @my_requests.count { |r| r.open? } %></div>
-        <div class="stat-label">Open requests</div>
-        <%= link_to "View all", maintenance_requests_path, class: "card-link" %>
+        <div class="stat-label"><%= t("dashboard.index.open_requests") %></div>
+        <%= link_to t("dashboard.index.view_all"), maintenance_requests_path, class: "card-link" %>
       </div>
     </div>
     <div class="stat-card">
       <span class="stat-icon teal"><%= icon "calendar" %></span>
       <div class="stat-body">
         <div class="stat-value"><%= @my_reservations.count %></div>
-        <div class="stat-label">Upcoming bookings</div>
-        <%= link_to "Reserve", common_areas_path, class: "card-link" %>
+        <div class="stat-label"><%= t("dashboard.index.upcoming_bookings") %></div>
+        <%= link_to t("dashboard.index.reserve"), common_areas_path, class: "card-link" %>
       </div>
     </div>
     <div class="stat-card">
       <span class="stat-icon red"><%= icon "card" %></span>
       <div class="stat-body">
         <div class="stat-value"><%= money(@my_balance) %></div>
-        <div class="stat-label">Balance due</div>
-        <%= link_to "Payments", payments_path, class: "card-link" %>
+        <div class="stat-label"><%= t("dashboard.index.balance_due") %></div>
+        <%= link_to t("layouts.nav.payments"), payments_path, class: "card-link" %>
       </div>
     </div>
   </div>
@@ -238,8 +238,8 @@
   <div class="grid grid-cards dashboard-grid">
     <div class="card">
       <div class="card-header">
-        <h2>Your requests</h2>
-        <%= link_to "All", maintenance_requests_path, class: "card-link" %>
+        <h2><%= t("dashboard.index.your_requests") %></h2>
+        <%= link_to t("common.all"), maintenance_requests_path, class: "card-link" %>
       </div>
       <% if @my_requests.any? %>
         <div class="list">
@@ -247,22 +247,22 @@
             <%= link_to request, class: "list-item" do %>
               <div class="list-main">
                 <div class="list-title"><%= request.title %></div>
-                <div class="list-meta"><span><%= request.category_label %></span><span><%= time_ago_in_words(request.created_at) %> ago</span></div>
+                <div class="list-meta"><span><%= request.category_label %></span><span><%= time_ago_label(request.created_at) %></span></div>
               </div>
               <div class="list-trailing"><%= status_badge request %></div>
             <% end %>
           <% end %>
         </div>
       <% else %>
-        <%= render "shared/empty_state", icon_name: "tools", title: "No requests yet", message: "Report an issue and we will take care of it.", action_label: "New request", action_path: new_maintenance_request_path %>
+        <%= render "shared/empty_state", icon_name: "tools", title: t("dashboard.index.no_requests_title"), message: t("dashboard.index.no_requests_message"), action_label: t("maintenance_requests.index.new"), action_path: new_maintenance_request_path %>
       <% end %>
     </div>
 
     <div>
       <div class="card">
         <div class="card-header">
-          <h2>Upcoming bookings</h2>
-          <%= link_to "All", reservations_path, class: "card-link" %>
+          <h2><%= t("dashboard.index.upcoming_bookings") %></h2>
+          <%= link_to t("common.all"), reservations_path, class: "card-link" %>
         </div>
         <% if @my_reservations.any? %>
           <div class="list">
@@ -270,21 +270,21 @@
               <%= link_to reservation, class: "list-item" do %>
                 <div class="list-main">
                   <div class="list-title"><%= reservation.common_area.name %></div>
-                  <div class="list-meta"><span><%= reservation.start_time.strftime("%b %-d, %H:%M") %></span></div>
+                  <div class="list-meta"><span><%= l(reservation.start_time, format: :short) %></span></div>
                 </div>
                 <div class="list-trailing"><%= status_badge reservation %></div>
               <% end %>
             <% end %>
           </div>
         <% else %>
-          <%= render "shared/empty_state", icon_name: "calendar", title: "No bookings", message: "Book a common area for your next event.", action_label: "Browse areas", action_path: common_areas_path %>
+          <%= render "shared/empty_state", icon_name: "calendar", title: t("dashboard.index.no_bookings_title"), message: t("dashboard.index.no_bookings_message"), action_label: t("common_areas.index.browse_areas"), action_path: common_areas_path %>
         <% end %>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h2>Upcoming events</h2>
-          <%= link_to "All", events_path, class: "card-link" %>
+          <h2><%= t("dashboard.index.upcoming_events") %></h2>
+          <%= link_to t("common.all"), events_path, class: "card-link" %>
         </div>
         <% if @upcoming_events.any? %>
           <div class="list">
@@ -292,21 +292,21 @@
               <%= link_to event, class: "list-item" do %>
                 <div class="list-main">
                   <div class="list-title"><%= event.title %></div>
-                  <div class="list-meta"><span><%= event.starts_at.strftime("%b %-d · %H:%M") %></span><span><%= event.building.name %></span></div>
+                  <div class="list-meta"><span><%= l(event.starts_at, format: :day_month) %> · <%= l(event.starts_at, format: :time_only) %></span><span><%= event.building.name %></span></div>
                 </div>
-                <div class="list-trailing"><%= badge "RSVP", :blue %></div>
+                <div class="list-trailing"><%= badge t("dashboard.index.rsvp"), :blue %></div>
               <% end %>
             <% end %>
           </div>
         <% else %>
-          <%= render "shared/empty_state", icon_name: "calendar", title: "No upcoming events", message: "Community events will appear here once scheduled." %>
+          <%= render "shared/empty_state", icon_name: "calendar", title: t("dashboard.index.no_upcoming_events_title"), message: t("dashboard.index.no_upcoming_events_message") %>
         <% end %>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h2>Recent charges</h2>
-          <%= link_to "All", payments_path, class: "card-link" %>
+          <h2><%= t("dashboard.index.recent_charges") %></h2>
+          <%= link_to t("common.all"), payments_path, class: "card-link" %>
         </div>
         <% if @my_payments.any? %>
           <div class="list">
@@ -314,21 +314,21 @@
               <%= link_to payment, class: "list-item" do %>
                 <div class="list-main">
                   <div class="list-title"><%= money(payment.amount) %> · <%= payment.payment_type_label %></div>
-                  <div class="list-meta"><span>Due <%= payment.due_date.strftime("%b %-d") %></span></div>
+                  <div class="list-meta"><span><%= t("dashboard.index.due_date", date: l(payment.due_date, format: :day_month)) %></span></div>
                 </div>
                 <div class="list-trailing"><%= status_badge payment %></div>
               <% end %>
             <% end %>
           </div>
         <% else %>
-          <%= render "shared/empty_state", icon_name: "card", title: "No charges", message: "You are all caught up." %>
+          <%= render "shared/empty_state", icon_name: "card", title: t("dashboard.index.no_charges_title"), message: t("dashboard.index.no_charges_message") %>
         <% end %>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h2>Your parcels</h2>
-          <%= link_to "All", packages_path, class: "card-link" %>
+          <h2><%= t("dashboard.index.your_parcels") %></h2>
+          <%= link_to t("common.all"), packages_path, class: "card-link" %>
         </div>
         <% if @my_packages.any? %>
           <div class="list">
@@ -336,21 +336,21 @@
               <%= link_to package, class: "list-item" do %>
                 <div class="list-main">
                   <div class="list-title"><%= package.recipient_name %></div>
-                  <div class="list-meta"><span><%= package.carrier.presence || "Parcel" %></span><span><%= package.received_at&.strftime("%b %-d") %></span></div>
+                  <div class="list-meta"><span><%= package.carrier.presence || t("common.parcel") %></span><span><%= package.received_at ? l(package.received_at, format: :day_month) : "—" %></span></div>
                 </div>
                 <div class="list-trailing"><%= status_badge package %></div>
               <% end %>
             <% end %>
           </div>
         <% else %>
-          <%= render "shared/empty_state", icon_name: "package", title: "No parcels", message: "No packages waiting for you." %>
+          <%= render "shared/empty_state", icon_name: "package", title: t("dashboard.index.no_parcels_title"), message: t("dashboard.index.no_parcels_message") %>
         <% end %>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h2>Open votes</h2>
-          <%= link_to "All", polls_path, class: "card-link" %>
+          <h2><%= t("dashboard.index.open_votes") %></h2>
+          <%= link_to t("common.all"), polls_path, class: "card-link" %>
         </div>
         <% if @open_polls.any? %>
           <div class="list">
@@ -358,14 +358,14 @@
               <%= link_to poll, class: "list-item" do %>
                 <div class="list-main">
                   <div class="list-title"><%= poll.title %></div>
-                  <div class="list-meta"><span><%= poll.total_votes %> votes</span></div>
+                  <div class="list-meta"><span><%= t("polls.index.votes", count: poll.total_votes) %></span></div>
                 </div>
                 <div class="list-trailing"><%= status_badge poll %></div>
               <% end %>
             <% end %>
           </div>
         <% else %>
-          <%= render "shared/empty_state", icon_name: "vote", title: "No open votes", message: "No surveys need your vote right now." %>
+          <%= render "shared/empty_state", icon_name: "vote", title: t("dashboard.index.no_votes_title"), message: t("dashboard.index.no_votes_message") %>
         <% end %>
       </div>
     </div>

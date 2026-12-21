@@ -3,13 +3,13 @@
 
   <div class="form-row">
     <div class="form-group">
-      <%= f.label :unit_id, "Unit", class: "form-label" %>
-      <%= f.collection_select :unit_id, units, :id, :label, { prompt: "Select a unit" }, class: "form-control", required: true %>
-      <span class="form-hint">The charge is billed to the unit's resident or owner.</span>
+      <%= f.label :unit_id, class: "form-label" %>
+      <%= f.collection_select :unit_id, units, :id, :label, { prompt: t("payments.form.select_unit") }, class: "form-control", required: true %>
+      <span class="form-hint"><%= t("payments.form.unit_hint") %></span>
     </div>
     <div class="form-group">
-      <%= f.label :payment_type, "Type", class: "form-label" %>
-      <%= f.select :payment_type, Payment::PAYMENT_TYPES.map { |t| [t.tr("_", " ").titleize, t] }, {}, class: "form-control" %>
+      <%= f.label :payment_type, class: "form-label" %>
+      <%= f.select :payment_type, enum_options(:payment, :payment_type, Payment::PAYMENT_TYPES), {}, class: "form-control" %>
     </div>
   </div>
 
@@ -26,16 +26,16 @@
 
   <div class="form-group">
     <%= f.label :description, class: "form-label" %>
-    <%= f.text_field :description, class: "form-control", placeholder: "Monthly condo fee — September", required: true %>
+    <%= f.text_field :description, class: "form-control", placeholder: t("payments.form.description_placeholder"), required: true %>
   </div>
 
   <div class="form-group">
     <%= f.label :status, class: "form-label" %>
-    <%= f.select :status, Payment::STATUSES.map { |s| [s.capitalize, s] }, {}, class: "form-control" %>
+    <%= f.select :status, enum_options(:payment, :status, Payment::STATUSES), {}, class: "form-control" %>
   </div>
 
   <div class="form-actions">
     <%= f.submit submit_label, class: "btn btn-primary" %>
-    <%= link_to "Cancel", payments_path, class: "btn btn-ghost" %>
+    <%= link_to t("common.cancel"), payments_path, class: "btn btn-ghost" %>
   </div>
 <% end %>

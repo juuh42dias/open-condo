@@ -1,7 +1,7 @@
-<% content_for :title, "Forgot password" %>
+<% content_for :title, t("auth.passwords.new.title") %>
 <div class="auth-card">
-  <h1>Forgot your password?</h1>
-  <p class="auth-sub">Enter your email and we will send you reset instructions.</p>
+  <h1><%= t("auth.passwords.new.heading") %></h1>
+  <p class="auth-sub"><%= t("auth.passwords.new.subtitle") %></p>
 
   <%= form_with model: resource, scope: resource_name, url: password_path(resource_name), method: :post, class: "form" do |f| %>
     <%= render "shared/form_errors", object: resource %>
@@ -12,7 +12,7 @@
     </div>
 
     <div class="form-actions">
-      <%= f.submit "Send reset instructions", class: "btn btn-primary btn-block" %>
+      <%= f.submit t("auth.passwords.new.submit"), class: "btn btn-primary btn-block" %>
     </div>
   <% end %>
 

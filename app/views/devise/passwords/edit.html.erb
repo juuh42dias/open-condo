@@ -1,27 +1,27 @@
-<% content_for :title, "Change password" %>
+<% content_for :title, t("auth.passwords.edit.title") %>
 <div class="auth-card">
-  <h1>Change your password</h1>
-  <p class="auth-sub">Choose a new password for your account.</p>
+  <h1><%= t("auth.passwords.edit.heading") %></h1>
+  <p class="auth-sub"><%= t("auth.passwords.edit.subtitle") %></p>
 
   <%= form_with model: resource, scope: resource_name, url: password_path(resource_name), method: :put, class: "form" do |f| %>
     <%= render "shared/form_errors", object: resource %>
     <%= f.hidden_field :reset_password_token %>
 
     <div class="form-group">
-      <%= f.label :password, "New password", class: "form-label" %>
+      <%= f.label :password, t("auth.passwords.edit.new_password"), class: "form-label" %>
       <%= f.password_field :password, autofocus: true, autocomplete: "new-password", class: "form-control", required: true %>
       <% if @minimum_password_length %>
-        <span class="form-hint"><%= @minimum_password_length %> characters minimum.</span>
+        <span class="form-hint"><%= t("auth.passwords.edit.minimum", count: @minimum_password_length) %></span>
       <% end %>
     </div>
 
     <div class="form-group">
-      <%= f.label :password_confirmation, "Confirm new password", class: "form-label" %>
+      <%= f.label :password_confirmation, t("auth.passwords.edit.confirm_password"), class: "form-label" %>
       <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "form-control", required: true %>
     </div>
 
     <div class="form-actions">
-      <%= f.submit "Change my password", class: "btn btn-primary btn-block" %>
+      <%= f.submit t("auth.passwords.edit.submit"), class: "btn btn-primary btn-block" %>
     </div>
   <% end %>
 

@@ -1,11 +1,11 @@
-<%= page_title "Edit #{@building.name}", subtitle: "Update building details" %>
+<%= page_title t("buildings.edit.title", name: @building.name), subtitle: t("buildings.edit.subtitle") %>
 
 <div class="card">
-  <%= render "form", building: @building, submit_label: "Save changes" %>
+  <%= render "form", building: @building, submit_label: t("common.save_changes") %>
 </div>
 
 <div class="card">
-  <div class="card-header"><h2>Danger zone</h2></div>
-  <p class="text-muted">Deleting a building also removes its units, common areas and notices. This cannot be undone.</p>
-  <%= button_to "Delete building", @building, method: :delete, class: "btn btn-danger", data: { turbo_confirm: "Delete #{@building.name} and all of its data?" } %>
+  <div class="card-header"><h2><%= t("common.danger_zone") %></h2></div>
+  <p class="text-muted"><%= t("buildings.edit.danger_text") %></p>
+  <%= button_to t("buildings.edit.delete"), @building, method: :delete, class: "btn btn-danger", data: { turbo_confirm: t("buildings.edit.delete_confirm", name: @building.name) } %>
 </div>

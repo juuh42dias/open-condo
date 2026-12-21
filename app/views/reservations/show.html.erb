@@ -1,37 +1,37 @@
-<%= page_title @reservation.common_area.name, subtitle: "Reservation details" do %>
+<%= page_title @reservation.common_area.name, subtitle: t("reservations.show.subtitle") do %>
   <% if staff_user? && @reservation.pending? %>
-    <%= button_to "Confirm", confirm_reservation_path(@reservation), method: :patch, class: "btn btn-success" %>
+    <%= button_to t("reservations.index.confirm"), confirm_reservation_path(@reservation), method: :patch, class: "btn btn-success" %>
   <% end %>
   <% if @reservation.pending? || @reservation.confirmed? %>
-    <%= button_to "Cancel", cancel_reservation_path(@reservation), method: :patch, class: "btn btn-danger", data: { turbo_confirm: "Cancel this reservation?" } %>
+    <%= button_to t("reservations.index.cancel"), cancel_reservation_path(@reservation), method: :patch, class: "btn btn-danger", data: { turbo_confirm: t("reservations.index.cancel_confirm") } %>
   <% end %>
-  <%= link_to "Back", reservations_path, class: "btn btn-ghost" %>
+  <%= link_to t("common.back"), reservations_path, class: "btn btn-ghost" %>
 <% end %>
 
 <div class="card">
   <div class="card-header">
-    <h2>Summary</h2>
+    <h2><%= t("reservations.show.summary") %></h2>
     <%= status_badge @reservation %>
   </div>
   <div class="definition-list">
     <div>
-      <div class="term">Area</div>
+      <div class="term"><%= t("reservations.show.area") %></div>
       <div class="value"><%= link_to @reservation.common_area.name, @reservation.common_area %></div>
     </div>
     <div>
-      <div class="term">When</div>
+      <div class="term"><%= t("reservations.show.when") %></div>
       <div class="value"><%= @reservation.time_range_label %></div>
     </div>
     <div>
-      <div class="term">Duration</div>
-      <div class="value"><%= @reservation.duration_hours %> hours</div>
+      <div class="term"><%= t("reservations.new.duration") %></div>
+      <div class="value"><%= t("reservations.show.duration_hours", count: @reservation.duration_hours) %></div>
     </div>
     <div>
-      <div class="term">Total cost</div>
+      <div class="term"><%= t("reservations.show.total_cost") %></div>
       <div class="value"><%= money(@reservation.total_cost) %></div>
     </div>
     <div>
-      <div class="term">Booked by</div>
+      <div class="term"><%= t("reservations.show.booked_by") %></div>
       <div class="value"><%= @reservation.user.name %></div>
     </div>
   </div>

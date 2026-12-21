@@ -13,7 +13,7 @@ class UnitsController < ApplicationController
     @unit = @building.units.new(unit_params)
 
     if @unit.save
-      redirect_to [@building, @unit], notice: "Unit was successfully created."
+      redirect_to [@building, @unit], notice: t("flash.units.created")
     else
       render :new, status: :unprocessable_entity
     end
@@ -23,7 +23,7 @@ class UnitsController < ApplicationController
 
   def update
     if @unit.update(unit_params)
-      redirect_to [@building, @unit], notice: "Unit was successfully updated."
+      redirect_to [@building, @unit], notice: t("flash.units.updated")
     else
       render :edit, status: :unprocessable_entity
     end
@@ -31,7 +31,7 @@ class UnitsController < ApplicationController
 
   def destroy
     @unit.destroy
-    redirect_to @building, notice: "Unit was deleted.", status: :see_other
+    redirect_to @building, notice: t("flash.units.deleted"), status: :see_other
   end
 
   private

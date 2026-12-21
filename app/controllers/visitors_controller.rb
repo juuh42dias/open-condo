@@ -24,7 +24,7 @@ class VisitorsController < ApplicationController
     unless resident
       @visitor = Visitor.new(visitor_params)
       @visitor.valid?
-      @visitor.errors.add(:base, "No resident is assigned to the selected unit. Please assign a resident first.")
+      @visitor.errors.add(:base, :no_resident_assigned)
       @units = staff_user? ? Unit.ordered.includes(:building) : current_user.units
       return render :new, status: :unprocessable_entity
     end
@@ -34,14 +34,16 @@ class VisitorsController < ApplicationController
     @visitor.approved_at = nil
 
     if @visitor.save
-      Notification.notify_many(
+      Notification.notify_many_localized(
         User.staff.where.not(id: current_user.id),
-        title: "New visitor awaiting approval",
-        body: "#{@visitor.name} · #{@visitor.visit_date.strftime('%b %-d, %Y')}",
+        title_key: "notifications.visitors.new_request_title",
+        body_key: "notifications.visitors.new_request_body",
+        name: @visitor.name,
+        date: l(@visitor.visit_date, format: :short),
         link: visitor_path(@visitor),
         category: "visitor"
       )
-      redirect_to @visitor, notice: "Visitor registered. Awaiting approval."
+      redirect_to @visitor, notice: t("flash.visitors.registered")
     else
       @units = staff_user? ? Unit.ordered.includes(:building) : current_user.units
       render :new, status: :unprocessable_entity
@@ -50,29 +52,29 @@ class VisitorsController < ApplicationController
 
   def approve
     @visitor.approve!
-    notify_host("Visitor approved", "#{@visitor.name} is approved to visit on #{@visitor.visit_date.strftime('%b %-d, %Y')}.")
-    redirect_to @visitor, notice: "Visitor approved.", status: :see_other
+    notify_host("approved_title", "approved_body")
+    redirect_to @visitor, notice: t("flash.visitors.approved"), status: :see_other
   end
 
   def reject
     @visitor.reject!
-    notify_host("Visitor approval rejected", "#{@visitor.name}'s visit on #{@visitor.visit_date.strftime('%b %-d, %Y')} was not approved.")
-    redirect_to @visitor, notice: "Visitor rejected.", status: :see_other
+    notify_host("rejected_title", "rejected_body")
+    redirect_to @visitor, notice: t("flash.visitors.rejected"), status: :see_other
   end
 
   def check_in
     @visitor.check_in!
-    redirect_to @visitor, notice: "Visitor checked in.", status: :see_other
+    redirect_to @visitor, notice: t("flash.visitors.checked_in"), status: :see_other
   end
 
   def check_out
     @visitor.check_out!
-    redirect_to @visitor, notice: "Visitor checked out.", status: :see_other
+    redirect_to @visitor, notice: t("flash.visitors.checked_out"), status: :see_other
   end
 
   def destroy
     @visitor.destroy
-    redirect_to visitors_path, notice: "Visitor removed.", status: :see_other
+    redirect_to visitors_path, notice: t("flash.visitors.removed"), status: :see_other
   end
 
   private
@@ -91,17 +93,25 @@ class VisitorsController < ApplicationController
   def authorize_visitor_access!
     return if staff_user? || @visitor.resident.user == current_user
 
-    redirect_to root_path, alert: "You are not authorized to view this visitor."
+    redirect_to root_path, alert: t("flash.visitors.unauthorized_view")
   end
 
   def visitor_params
     params.require(:visitor).permit(:name, :id_number, :phone, :visit_date, :visit_time, :purpose)
   end
 
-  def notify_host(title, body)
+  def notify_host(title_suffix, body_suffix)
     host = @visitor.resident&.user
     return if host.nil? || host == current_user
 
-    Notification.notify(user: host, title: title, body: body, link: visitor_path(@visitor), category: "visitor")
+    Notification.notify_localized(
+      user: host,
+      title_key: "notifications.visitors.#{title_suffix}",
+      body_key: "notifications.visitors.#{body_suffix}",
+      name: @visitor.name,
+      date: l(@visitor.visit_date, format: :short),
+      link: visitor_path(@visitor),
+      category: "visitor"
+    )
   end
 end

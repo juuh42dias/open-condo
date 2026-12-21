@@ -25,11 +25,11 @@ class Expense < ApplicationRecord
   end
 
   def category_label
-    category.to_s.tr("_", " ").titleize
+    I18n.t("enums.expense.category.#{category}", default: category.to_s.tr("_", " ").titleize)
   end
 
   def status_label
-    status.to_s.capitalize
+    I18n.t("enums.expense.status.#{status}", default: status.to_s.capitalize)
   end
 
   def self.total(relation = all)

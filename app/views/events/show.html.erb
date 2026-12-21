@@ -1,51 +1,51 @@
 <%= page_title @event.title, subtitle: "#{@event.building.name} · #{@event.category_label}" do %>
   <%= link_to event_path(@event, format: :ics), class: "btn btn-secondary", data: { turbo: false } do %>
-    <%= icon "calendar", size: 18 %> Add to calendar
+    <%= icon "calendar", size: 18 %> <%= t("events.show.add_to_calendar") %>
   <% end %>
   <% if staff_user? %>
-    <%= link_to "Edit", edit_event_path(@event), class: "btn btn-secondary" %>
-    <%= button_to "Delete", @event, method: :delete, class: "btn btn-ghost", data: { turbo_confirm: "Delete this event and its RSVPs?" } %>
+    <%= link_to t("common.edit"), edit_event_path(@event), class: "btn btn-secondary" %>
+    <%= button_to t("common.delete"), @event, method: :delete, class: "btn btn-ghost", data: { turbo_confirm: t("events.show.delete_confirm") } %>
   <% end %>
-  <%= link_to "Back", events_path, class: "btn btn-ghost" %>
+  <%= link_to t("common.back"), events_path, class: "btn btn-ghost" %>
 <% end %>
 
 <div class="grid grid-2">
   <div class="card">
     <div class="card-header">
-      <h2>Event details</h2>
-      <%= badge(@event.past? ? "Past event" : "Upcoming", @event.past? ? :gray : :green) %>
+      <h2><%= t("events.show.details") %></h2>
+      <%= badge(@event.past? ? t("events.show.past_event") : t("events.show.upcoming"), @event.past? ? :gray : :green) %>
     </div>
     <div class="flex-row" style="gap: 14px; margin-bottom: 16px;">
       <div class="event-date">
-        <span class="month"><%= @event.starts_at.strftime("%b") %></span>
-        <span class="day"><%= @event.starts_at.strftime("%-d") %></span>
+        <span class="month"><%= l(@event.starts_at, format: :month) %></span>
+        <span class="day"><%= @event.starts_at.day %></span>
       </div>
       <div>
         <strong style="display: block; font-size: 0.98rem;"><%= @event.when_label %></strong>
         <span class="text-muted" style="font-size: 0.85rem;"><%= @event.building.name %></span>
       </div>
     </div>
-    <p class="detail-text"><%= @event.description.presence || "No description provided." %></p>
+    <p class="detail-text"><%= @event.description.presence || t("events.show.no_description") %></p>
     <div class="definition-list">
       <div>
-        <div class="term">Location</div>
-        <div class="value"><%= @event.location.presence || "To be announced" %></div>
+        <div class="term"><%= t("events.show.location") %></div>
+        <div class="value"><%= @event.location.presence || t("events.show.location_tba") %></div>
       </div>
       <div>
-        <div class="term">Category</div>
+        <div class="term"><%= t("common.category") %></div>
         <div class="value"><%= @event.category_label %></div>
       </div>
       <div>
-        <div class="term">Organized by</div>
-        <div class="value"><%= @event.user&.name || "Management" %></div>
+        <div class="term"><%= t("events.show.organized_by") %></div>
+        <div class="value"><%= @event.user&.name || t("events.show.management") %></div>
       </div>
       <div>
-        <div class="term">Capacity</div>
+        <div class="term"><%= t("common.capacity") %></div>
         <div class="value">
           <% if @event.capacity.present? %>
-            <%= @event.going_count %> / <%= @event.capacity %> going · <%= @event.spots_left %> spots left
+            <%= t("events.show.capacity_summary", going: @event.going_count, capacity: @event.capacity, spots: @event.spots_left) %>
           <% else %>
-            Open to all · <%= @event.going_count %> going
+            <%= t("events.show.open_to_all", count: @event.going_count) %>
           <% end %>
         </div>
       </div>
@@ -54,28 +54,28 @@
 
   <div class="stack">
     <div class="card">
-      <div class="card-header"><h2>Your RSVP</h2></div>
+      <div class="card-header"><h2><%= t("events.show.your_rsvp") %></h2></div>
       <% if @event.past? %>
-        <p class="text-muted mb-0">This event has already taken place.</p>
+        <p class="text-muted mb-0"><%= t("events.show.past_message") %></p>
       <% else %>
         <p class="text-muted" style="font-size: 0.88rem;">
           <% if @rsvp %>
-            You responded: <strong><%= @rsvp.status_label %></strong>
+            <%= t("events.show.responded", status: @rsvp.status_label) %>
           <% else %>
-            Let the organizer know if you can make it.
+            <%= t("events.show.rsvp_prompt") %>
           <% end %>
         </p>
         <div class="btn-row">
-          <%= button_to "Going", rsvp_event_path(@event, status: "going"), method: :post, class: "btn btn-sm #{@rsvp&.status == 'going' ? 'btn-primary' : 'btn-secondary'}" %>
-          <%= button_to "Maybe", rsvp_event_path(@event, status: "maybe"), method: :post, class: "btn btn-sm #{@rsvp&.status == 'maybe' ? 'btn-primary' : 'btn-secondary'}" %>
-          <%= button_to "Can't go", rsvp_event_path(@event, status: "not_going"), method: :post, class: "btn btn-sm #{@rsvp&.status == 'not_going' ? 'btn-primary' : 'btn-secondary'}" %>
+          <% EventRsvp::STATUSES.each do |status| %>
+            <%= button_to enum_label(:event_rsvp, :status, status), rsvp_event_path(@event, status: status), method: :post, class: "btn btn-sm #{@rsvp&.status == status ? 'btn-primary' : 'btn-secondary'}" %>
+          <% end %>
         </div>
         <% if @event.capacity.present? %>
           <div class="mt-16">
             <div class="progress">
               <div class="progress-bar" style="width: <%= [(@event.going_count.to_f / @event.capacity * 100).round, 100].min %>%;"></div>
             </div>
-            <span class="form-hint"><%= @event.spots_left %> of <%= @event.capacity %> spots remaining</span>
+            <span class="form-hint"><%= t("events.show.spots_remaining", count: @event.spots_left, total: @event.capacity) %></span>
           </div>
         <% end %>
       <% end %>
@@ -83,7 +83,7 @@
 
     <div class="card">
       <div class="card-header">
-        <h2>Who's going</h2>
+        <h2><%= t("events.show.whos_going") %></h2>
         <span class="badge badge-blue"><%= @going.size %></span>
       </div>
       <% if @going.any? %>
@@ -98,7 +98,7 @@
           <% end %>
         </div>
       <% else %>
-        <p class="text-muted mb-0" style="font-size: 0.88rem;">No RSVPs yet — be the first to join!</p>
+        <p class="text-muted mb-0" style="font-size: 0.88rem;"><%= t("events.show.no_rsvps") %></p>
       <% end %>
     </div>
   </div>

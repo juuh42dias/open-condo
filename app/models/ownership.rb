@@ -11,8 +11,6 @@ class Ownership < ApplicationRecord
 
   def total_ownership_percentage_within_limit
     total = Ownership.where(unit: unit).where.not(id: id).sum(:ownership_percentage) + ownership_percentage
-    if total > 100
-      errors.add(:ownership_percentage, "cannot exceed 100% total ownership for this unit")
-    end
+    errors.add(:ownership_percentage, :exceeds_total) if total > 100
   end
 end

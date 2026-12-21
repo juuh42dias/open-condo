@@ -6,7 +6,8 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static values = {
     feedUrl: String,
-    interval: { type: Number, default: 45000 }
+    interval: { type: Number, default: 45000 },
+    messages: { type: Object, default: {} }
   }
 
   static targets = ["permissionButton"]
@@ -111,7 +112,7 @@ export default class extends Controller {
 
   async enableBrowserNotifications() {
     if (!("Notification" in window)) {
-      this.setButtonLabel("Notifications unavailable")
+      this.setButtonLabel((this.messagesValue || {}).unavailable || "Notifications unavailable")
       return
     }
 
@@ -128,21 +129,23 @@ export default class extends Controller {
     const label = button.querySelector("[data-notifications-label]") || button
     const icon = button.querySelector("[data-notifications-icon]")
 
+    const messages = this.messagesValue || {}
+
     if (!("Notification" in window)) {
-      label.textContent = "Notifications unavailable"
+      label.textContent = messages.unavailable || "Notifications unavailable"
       button.disabled = true
       return
     }
 
     if (Notification.permission === "granted") {
-      label.textContent = "Browser notifications on"
+      label.textContent = messages.enabled || "Browser notifications on"
       if (icon) icon.hidden = false
       button.dataset.state = "granted"
     } else if (Notification.permission === "denied") {
-      label.textContent = "Notifications blocked in browser"
+      label.textContent = messages.blocked || "Notifications blocked in browser"
       button.dataset.state = "denied"
     } else {
-      label.textContent = "Enable browser notifications"
+      label.textContent = messages.enable || "Enable browser notifications"
       button.dataset.state = "default"
     }
   }

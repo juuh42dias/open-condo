@@ -1,5 +1,5 @@
-<%= page_title "Violations", subtitle: staff_user? ? "#{@open_count} open cases" : "Rule violations for your units" do %>
-  <%= link_to new_violation_path, class: "btn btn-primary" do %><%= icon "plus", size: 18 %> Report violation<% end %>
+<%= page_title t("violations.index.title"), subtitle: staff_user? ? t("violations.index.subtitle_staff", count: @open_count) : t("violations.index.subtitle_resident") do %>
+  <%= link_to new_violation_path, class: "btn btn-primary" do %><%= icon "plus", size: 18 %> <%= t("violations.index.report") %><% end %>
 <% end %>
 
 <div class="card">
@@ -8,10 +8,10 @@
       <table class="table">
         <thead>
           <tr>
-            <th>Title</th>
-            <th>Unit</th>
-            <th>Severity</th>
-            <th>Status</th>
+            <th><%= t("common.title") %></th>
+            <th><%= t("common.unit") %></th>
+            <th><%= t("violations.form.severity") %></th>
+            <th><%= t("common.status") %></th>
             <th class="actions"></th>
           </tr>
         </thead>
@@ -25,13 +25,13 @@
               <td class="text-muted"><%= violation.unit&.unit_number || "—" %></td>
               <td><%= priority_badge violation.severity %></td>
               <td><%= status_badge violation %></td>
-              <td class="actions"><%= link_to "View", violation, class: "btn btn-ghost btn-sm" %></td>
+              <td class="actions"><%= link_to t("common.view"), violation, class: "btn btn-ghost btn-sm" %></td>
             </tr>
           <% end %>
         </tbody>
       </table>
     </div>
   <% else %>
-    <%= render "shared/empty_state", icon_name: "shield", title: "No violations", message: "Report noise, parking or common-area issues here.", action_label: "Report violation", action_path: new_violation_path %>
+    <%= render "shared/empty_state", icon_name: "shield", title: t("violations.index.empty_title"), message: t("violations.index.empty_message"), action_label: t("violations.index.report"), action_path: new_violation_path %>
   <% end %>
 </div>

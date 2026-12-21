@@ -1,5 +1,5 @@
-<%= page_title "Report violation", subtitle: "File a rule violation for review" %>
+<%= page_title t("violations.new.title"), subtitle: t("violations.new.subtitle") %>
 
 <div class="card">
-  <%= render "form", violation: @violation, units: @units, submit_label: "Report violation" %>
+  <%= render "form", violation: @violation, units: @units, submit_label: t("violations.new.submit") %>
 </div>

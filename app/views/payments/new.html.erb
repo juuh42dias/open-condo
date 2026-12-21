@@ -1,5 +1,5 @@
-<%= page_title "New charge", subtitle: "Create a payment or due for a unit" %>
+<%= page_title t("payments.new.title"), subtitle: t("payments.new.subtitle") %>
 
 <div class="card">
-  <%= render "form", payment: @payment, units: @units, submit_label: "Create charge" %>
+  <%= render "form", payment: @payment, units: @units, submit_label: t("payments.new.submit") %>
 </div>

@@ -1,0 +1,63 @@
+es:
+  devise:
+    confirmations:
+      confirmed: "Tu correo electrónico fue confirmado correctamente."
+      send_instructions: "Recibirás un correo con instrucciones para confirmar tu correo electrónico en unos minutos."
+      send_paranoid_instructions: "Si tu correo existe en nuestra base de datos, recibirás un correo con instrucciones para confirmarlo en unos minutos."
+    failure:
+      already_authenticated: "Ya has iniciado sesión."
+      inactive: "Tu cuenta aún no está activada."
+      invalid: "%{authentication_keys} o contraseña no válidos."
+      locked: "Tu cuenta está bloqueada."
+      last_attempt: "Tienes un intento más antes de que tu cuenta se bloquee."
+      not_found_in_database: "%{authentication_keys} o contraseña no válidos."
+      timeout: "Tu sesión expiró. Inicia sesión nuevamente para continuar."
+      unauthenticated: "Debes iniciar sesión o registrarte antes de continuar."
+      unconfirmed: "Debes confirmar tu correo electrónico antes de continuar."
+    mailer:
+      confirmation_instructions:
+        subject: "Instrucciones de confirmación"
+      reset_password_instructions:
+        subject: "Instrucciones para restablecer contraseña"
+      unlock_instructions:
+        subject: "Instrucciones de desbloqueo"
+      email_changed:
+        subject: "Correo electrónico cambiado"
+      password_change:
+        subject: "Contraseña cambiada"
+    omniauth_callbacks:
+      failure: "No se pudo autenticar con %{kind} porque \"%{reason}\"."
+      success: "Autenticado correctamente con la cuenta %{kind}."
+    passwords:
+      no_token: "No puedes acceder a esta página sin venir de un correo de restablecimiento de contraseña. Si vienes de uno, asegúrate de usar la URL completa."
+      send_instructions: "Recibirás un correo con instrucciones para restablecer tu contraseña en unos minutos."
+      send_paranoid_instructions: "Si tu correo existe en nuestra base de datos, recibirás un enlace de recuperación en unos minutos."
+      updated: "Tu contraseña se cambió correctamente. Ya has iniciado sesión."
+      updated_not_active: "Tu contraseña se cambió correctamente."
+    registrations:
+      destroyed: "¡Hasta luego! Tu cuenta fue cancelada correctamente."
+      signed_up: "¡Bienvenido! Tu cuenta se creó correctamente."
+      signed_up_but_inactive: "Tu cuenta se creó, pero no pudimos iniciar sesión porque aún no está activada."
+      signed_up_but_locked: "Tu cuenta se creó, pero no pudimos iniciar sesión porque está bloqueada."
+      signed_up_but_unconfirmed: "Se envió un mensaje con un enlace de confirmación a tu correo. Sigue el enlace para activar tu cuenta."
+      update_needs_confirmation: "Tu cuenta se actualizó, pero necesitamos verificar tu nuevo correo. Revisa tu correo y sigue el enlace de confirmación."
+      updated: "Tu cuenta se actualizó correctamente."
+      updated_but_not_signed_in: "Tu cuenta se actualizó correctamente, pero como tu contraseña cambió, debes iniciar sesión nuevamente."
+    sessions:
+      signed_in: "Sesión iniciada correctamente."
+      signed_out: "Sesión cerrada correctamente."
+      already_signed_out: "Sesión cerrada correctamente."
+    unlocks:
+      send_instructions: "Recibirás un correo con instrucciones para desbloquear tu cuenta en unos minutos."
+      send_paranoid_instructions: "Si tu cuenta existe, recibirás un correo con instrucciones para desbloquearla en unos minutos."
+      unlocked: "Tu cuenta se desbloqueó correctamente. Inicia sesión para continuar."
+  errors:
+    messages:
+      already_confirmed: "ya fue confirmado, intenta iniciar sesión"
+      confirmation_period_expired: "debe confirmarse en %{period}, solicita uno nuevo"
+      expired: "expiró, solicita uno nuevo"
+      not_found: "no encontrado"
+      not_locked: "no estaba bloqueado"
+      not_saved:
+        one: "1 error impidió guardar %{resource}:"
+        other: "%{count} errores impidieron guardar %{resource}:"

@@ -1,0 +1,11 @@
+<div class="locale-switcher" role="group" aria-label="<%= t("layouts.language") %>">
+  <% I18n.available_locales.each do |locale| %>
+    <%= button_to locale_short_name(locale),
+                  set_locale_path(locale),
+                  method: :patch,
+                  params: { redirect_to: request.fullpath },
+                  class: "locale-pill #{'active' if I18n.locale == locale}",
+                  form: { class: "locale-form" },
+                  aria: { label: locale_name(locale), pressed: I18n.locale == locale } %>
+  <% end %>
+</div>

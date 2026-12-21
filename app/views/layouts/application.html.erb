@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<%= I18n.locale %>">
   <head>
     <meta charset="utf-8">
     <title><%= content_for?(:title) ? "#{yield(:title)} · OpenCondo" : "OpenCondo" %></title>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="description" content="OpenCondo — manage buildings, residents, maintenance, reservations, visitors and dues in one place.">
+    <meta name="description" content="<%= t("layouts.meta_description") %>">
     <meta name="color-scheme" content="light">
     <meta name="theme-color" content="#0f766e">
     <meta name="mobile-web-app-capable" content="yes">
@@ -30,11 +30,19 @@
   <body
     class="<%= user_signed_in? ? "signed-in" : "signed-out" %>"
     data-controller="pwa<%= " notifications" if user_signed_in? %>"
-    <% if user_signed_in? %>data-notifications-feed-url-value="<%= feed_notifications_path(format: :json) %>"<% end %>>
-    <a class="skip-link" href="#main-content">Skip to content</a>
+    <% if user_signed_in? %>
+      data-notifications-feed-url-value="<%= feed_notifications_path(format: :json) %>"
+      data-notifications-messages-value="<%= {
+        enabled: t("layouts.browser_notifications_on"),
+        blocked: t("layouts.notifications_blocked"),
+        unavailable: t("layouts.notifications_unavailable"),
+        enable: t("layouts.enable_browser_notifications")
+      }.to_json %>"
+    <% end %>>
+    <a class="skip-link" href="#main-content"><%= t("layouts.skip_to_content") %></a>
     <div class="offline-banner" data-pwa-target="offlineBanner" role="status" hidden>
       <%= icon "alert", size: 18 %>
-      <span>You're offline. Showing saved pages — some actions may be unavailable.</span>
+      <span><%= t("layouts.offline_banner") %></span>
     </div>
 
     <% if user_signed_in? %>
@@ -46,80 +54,80 @@
               <span class="brand-mark">OC</span>
               <span class="brand-text">OpenCondo</span>
             <% end %>
-            <button class="icon-btn sidebar-close" data-action="layout#close" aria-label="Close menu">
+            <button class="icon-btn sidebar-close" data-action="layout#close" aria-label="<%= t("layouts.close_menu") %>">
               <%= icon "x", size: 20 %>
             </button>
           </div>
 
-          <nav class="sidebar-nav" aria-label="Primary navigation">
-            <p class="nav-section">Overview</p>
+          <nav class="sidebar-nav" aria-label="<%= t("layouts.primary_navigation") %>">
+            <p class="nav-section"><%= t("layouts.nav.overview") %></p>
             <%= nav_link_to dashboard_path, "dashboard" do %>
-              <%= icon "home" %><span>Dashboard</span>
+              <%= icon "home" %><span><%= t("layouts.nav.dashboard") %></span>
             <% end %>
             <%= nav_link_to notifications_path, "notifications" do %>
-              <%= icon "inbox" %><span>Notifications</span>
+              <%= icon "inbox" %><span><%= t("layouts.nav.notifications") %></span>
             <% end %>
             <%= nav_link_to buildings_path, "buildings" do %>
-              <%= icon "building" %><span>Buildings</span>
+              <%= icon "building" %><span><%= t("layouts.nav.buildings") %></span>
             <% end %>
             <%= nav_link_to common_areas_path, "common_areas" do %>
-              <%= icon "pin" %><span>Common Areas</span>
+              <%= icon "pin" %><span><%= t("layouts.nav.common_areas") %></span>
             <% end %>
 
-            <p class="nav-section">Community</p>
+            <p class="nav-section"><%= t("layouts.nav.community") %></p>
             <%= nav_link_to notices_path, "notices" do %>
-              <%= icon "bell" %><span>Notices</span>
+              <%= icon "bell" %><span><%= t("layouts.nav.notices") %></span>
             <% end %>
             <%= nav_link_to events_path, "events" do %>
-              <%= icon "calendar" %><span>Events</span>
+              <%= icon "calendar" %><span><%= t("layouts.nav.events") %></span>
             <% end %>
             <%= nav_link_to board_posts_path, "board_posts" do %>
-              <%= icon "chat" %><span>Community Board</span>
+              <%= icon "chat" %><span><%= t("layouts.nav.community_board") %></span>
             <% end %>
             <%= nav_link_to documents_path, "documents" do %>
-              <%= icon "file" %><span>Documents</span>
+              <%= icon "file" %><span><%= t("layouts.nav.documents") %></span>
             <% end %>
 
-            <p class="nav-section">Operations</p>
+            <p class="nav-section"><%= t("layouts.nav.operations") %></p>
             <%= nav_link_to maintenance_requests_path, "maintenance_requests" do %>
-              <%= icon "tools" %><span>Maintenance</span>
+              <%= icon "tools" %><span><%= t("layouts.nav.maintenance") %></span>
             <% end %>
             <%= nav_link_to reservations_path, "reservations" do %>
-              <%= icon "clock" %><span>Reservations</span>
+              <%= icon "clock" %><span><%= t("layouts.nav.reservations") %></span>
             <% end %>
             <%= nav_link_to visitors_path, "visitors" do %>
-              <%= icon "door" %><span>Visitors</span>
+              <%= icon "door" %><span><%= t("layouts.nav.visitors") %></span>
             <% end %>
             <%= nav_link_to packages_path, "packages" do %>
-              <%= icon "package" %><span>Packages</span>
+              <%= icon "package" %><span><%= t("layouts.nav.packages") %></span>
             <% end %>
             <%= nav_link_to vehicles_path, "vehicles" do %>
-              <%= icon "car" %><span>Parking &amp; Vehicles</span>
+              <%= icon "car" %><span><%= t("layouts.nav.parking") %></span>
             <% end %>
 
-            <p class="nav-section">Billing &amp; rules</p>
+            <p class="nav-section"><%= t("layouts.nav.billing_rules") %></p>
             <%= nav_link_to payments_path, "payments" do %>
-              <%= icon "card" %><span>Payments</span>
+              <%= icon "card" %><span><%= t("layouts.nav.payments") %></span>
             <% end %>
             <%= nav_link_to violations_path, "violations" do %>
-              <%= icon "shield" %><span>Violations</span>
+              <%= icon "shield" %><span><%= t("layouts.nav.violations") %></span>
             <% end %>
             <%= nav_link_to polls_path, "polls" do %>
-              <%= icon "vote" %><span>Polls</span>
+              <%= icon "vote" %><span><%= t("layouts.nav.polls") %></span>
             <% end %>
             <% if staff_user? %>
               <%= nav_link_to expenses_path, "expenses" do %>
-                <%= icon "receipt" %><span>Expenses</span>
+                <%= icon "receipt" %><span><%= t("layouts.nav.expenses") %></span>
               <% end %>
               <%= nav_link_to reports_path, "reports" do %>
-                <%= icon "chart" %><span>Reports</span>
+                <%= icon "chart" %><span><%= t("layouts.nav.reports") %></span>
               <% end %>
             <% end %>
 
             <% if current_user.admin? %>
-              <p class="nav-section">Administration</p>
+              <p class="nav-section"><%= t("layouts.nav.administration") %></p>
               <%= nav_link_to users_path, "users" do %>
-                <%= icon "users" %><span>Users</span>
+                <%= icon "users" %><span><%= t("layouts.nav.users") %></span>
               <% end %>
             <% end %>
           </nav>
@@ -133,38 +141,38 @@
               </div>
             </div>
             <button type="button" class="nav-link nav-link-muted nav-link-button" data-pwa-target="install" data-action="pwa#install" hidden>
-              <%= icon "download" %><span>Install app</span>
+              <%= icon "download" %><span><%= t("layouts.install_app") %></span>
             </button>
             <p class="install-hint" data-pwa-target="iosHint" hidden>
-              On iPhone/iPad: tap <strong>Share</strong> then <strong>Add to Home Screen</strong>.
-              <button type="button" class="link-button" data-action="pwa#dismissIosHint">Dismiss</button>
+              <%= t("layouts.ios_install_hint") %>
+              <button type="button" class="link-button" data-action="pwa#dismissIosHint"><%= t("common.dismiss") %></button>
             </p>
             <%= link_to destroy_user_session_path, data: { turbo_method: :delete }, class: "nav-link nav-link-muted" do %>
-              <%= icon "logout" %><span>Sign out</span>
+              <%= icon "logout" %><span><%= t("layouts.sign_out") %></span>
             <% end %>
           </div>
         </aside>
 
-        <button class="sidebar-backdrop" data-action="layout#close" aria-label="Close menu"></button>
+        <button class="sidebar-backdrop" data-action="layout#close" aria-label="<%= t("layouts.close_menu") %>"></button>
 
         <div class="app-main">
           <header class="topbar">
-            <button class="icon-btn menu-btn" data-action="layout#toggle" aria-label="Open menu">
+            <button class="icon-btn menu-btn" data-action="layout#toggle" aria-label="<%= t("layouts.open_menu") %>">
               <%= icon "menu", size: 22 %>
             </button>
             <div class="topbar-title">
               <span class="topbar-brand">OpenCondo</span>
-              <span class="topbar-page"><%= content_for?(:title) ? yield(:title) : "Dashboard" %></span>
+              <span class="topbar-page"><%= content_for?(:title) ? yield(:title) : t("layouts.topbar_default") %></span>
             </div>
             <span class="connection-chip" data-pwa-target="offlineChip" hidden>
-              <span class="connection-dot"></span> Offline
+              <span class="connection-dot"></span> <%= t("layouts.offline_chip") %>
             </span>
-            <%= link_to notifications_path, class: "icon-btn bell-btn", aria: { label: "Notifications" } do %>
+            <%= link_to notifications_path, class: "icon-btn bell-btn", aria: { label: t("layouts.notifications_aria") } do %>
               <%= icon "bell", size: 21 %>
               <%= render "notifications/badge", count: unread_notifications_count %>
             <% end %>
             <details class="user-menu">
-              <summary class="user-menu-trigger" aria-label="Account menu for <%= current_user.name %>">
+              <summary class="user-menu-trigger" aria-label="<%= t("layouts.account_menu_for", name: current_user.name) %>">
                 <span class="avatar" aria-hidden="true"><%= initials_for(current_user) %></span>
               </summary>
               <div class="user-menu-panel">
@@ -173,24 +181,28 @@
                   <span><%= current_user.email %></span>
                   <%= badge(current_user.role_label, current_user.admin? ? :purple : :blue) %>
                 </div>
-                <%= link_to dashboard_path, class: "user-menu-link" do %><%= icon "home", size: 18 %> Dashboard<% end %>
+                <%= link_to dashboard_path, class: "user-menu-link" do %><%= icon "home", size: 18 %> <%= t("layouts.dashboard") %><% end %>
                 <%= link_to notifications_path, class: "user-menu-link" do %>
-                  <%= icon "inbox", size: 18 %> Notifications
+                  <%= icon "inbox", size: 18 %> <%= t("layouts.notifications") %>
                   <span class="badge badge-gray user-menu-count" data-notifications-badge <%= "hidden" if unread_notifications_count.zero? %>><%= unread_notifications_count %></span>
                 <% end %>
                 <button type="button" class="user-menu-link user-menu-button" data-pwa-target="install" data-action="pwa#install" hidden>
-                  <%= icon "smartphone", size: 18 %> Install OpenCondo app
+                  <%= icon "smartphone", size: 18 %> <%= t("layouts.install_app_long") %>
                 </button>
                 <p class="user-menu-hint" data-pwa-target="iosHint" hidden>
-                  On iPhone/iPad: tap <strong>Share</strong> → <strong>Add to Home Screen</strong>.
+                  <%= t("layouts.ios_install_hint") %>
                 </p>
                 <button type="button" class="user-menu-link user-menu-button" data-notifications-target="permissionButton" data-action="notifications#enableBrowserNotifications">
-                  <%= icon "bell", size: 18 %><span data-notifications-label>Enable browser notifications</span>
+                  <%= icon "bell", size: 18 %><span data-notifications-label><%= t("layouts.enable_browser_notifications") %></span>
                 </button>
+                <div class="user-menu-section">
+                  <span class="user-menu-section-label"><%= t("layouts.language") %></span>
+                  <%= render "shared/locale_switcher" %>
+                </div>
                 <% if current_user.admin? %>
-                  <%= link_to users_path, class: "user-menu-link" do %><%= icon "users", size: 18 %> Manage users<% end %>
+                  <%= link_to users_path, class: "user-menu-link" do %><%= icon "users", size: 18 %> <%= t("layouts.manage_users") %><% end %>
                 <% end %>
-                <%= link_to destroy_user_session_path, data: { turbo_method: :delete }, class: "user-menu-link danger" do %><%= icon "logout", size: 18 %> Sign out<% end %>
+                <%= link_to destroy_user_session_path, data: { turbo_method: :delete }, class: "user-menu-link danger" do %><%= icon "logout", size: 18 %> <%= t("layouts.sign_out") %><% end %>
               </div>
             </details>
           </header>
@@ -201,41 +213,44 @@
           </main>
         </div>
 
-        <nav class="bottom-nav" aria-label="Mobile navigation">
+        <nav class="bottom-nav" aria-label="<%= t("layouts.mobile_navigation") %>">
           <%= bottom_nav_link_to dashboard_path, "dashboard" do %>
-            <%= icon "home", size: 22 %><span>Home</span>
+            <%= icon "home", size: 22 %><span><%= t("layouts.nav.home") %></span>
           <% end %>
           <%= bottom_nav_link_to board_posts_path, "board_posts" do %>
-            <%= icon "chat", size: 22 %><span>Board</span>
+            <%= icon "chat", size: 22 %><span><%= t("layouts.nav.board") %></span>
           <% end %>
           <%= bottom_nav_link_to maintenance_requests_path, "maintenance_requests" do %>
-            <%= icon "tools", size: 22 %><span>Maintenance</span>
+            <%= icon "tools", size: 22 %><span><%= t("layouts.nav.maintenance") %></span>
           <% end %>
           <%= bottom_nav_link_to notices_path, "notices" do %>
-            <%= icon "bell", size: 22 %><span>Notices</span>
+            <%= icon "bell", size: 22 %><span><%= t("layouts.nav.notices") %></span>
           <% end %>
           <%= bottom_nav_link_to payments_path, "payments" do %>
-            <%= icon "card", size: 22 %><span>Payments</span>
+            <%= icon "card", size: 22 %><span><%= t("layouts.nav.payments") %></span>
           <% end %>
         </nav>
       </div>
     <% else %>
       <div class="auth-shell" id="main-content" tabindex="-1">
+        <div class="auth-locale">
+          <%= render "shared/locale_switcher" %>
+        </div>
         <div class="auth-brand">
           <span class="brand-mark">OC</span>
           <span class="brand-text">OpenCondo</span>
         </div>
         <%= render "shared/flash" %>
         <%= yield %>
-        <p class="auth-footer">Condominium management, simplified. Installable as an app.</p>
+        <p class="auth-footer"><%= t("layouts.auth_tagline") %></p>
       </div>
     <% end %>
 
     <div class="pwa-toast" data-pwa-target="updateToast" role="status" hidden>
       <%= icon "refresh", size: 18 %>
-      <span class="pwa-toast-text">A new version of OpenCondo is ready.</span>
-      <button type="button" class="btn btn-primary btn-sm" data-action="pwa#applyUpdate">Refresh</button>
-      <button type="button" class="icon-btn" data-action="pwa#dismissUpdate" aria-label="Dismiss update notice">
+      <span class="pwa-toast-text"><%= t("layouts.update_ready") %></span>
+      <button type="button" class="btn btn-primary btn-sm" data-action="pwa#applyUpdate"><%= t("layouts.refresh") %></button>
+      <button type="button" class="icon-btn" data-action="pwa#dismissUpdate" aria-label="<%= t("layouts.dismiss_update") %>">
         <%= icon "x", size: 16 %>
       </button>
     </div>

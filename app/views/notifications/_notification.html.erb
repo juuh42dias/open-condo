@@ -9,16 +9,16 @@
     <% end %>
     <div class="list-meta">
       <span><%= notification.category_label %></span>
-      <span><%= time_ago_in_words(notification.created_at) %> ago</span>
-      <% unless notification.read? %><span class="text-muted">Unread</span><% end %>
+      <span><%= time_ago_label(notification.created_at) %></span>
+      <% unless notification.read? %><span class="text-muted"><%= t("notifications.notification.unread") %></span><% end %>
     </div>
   </div>
   <div class="list-trailing notification-actions">
     <% if notification.link.present? %>
-      <%= button_to "Open", mark_read_notification_path(notification, redirect_to: notification.link), method: :patch, class: "btn btn-secondary btn-sm" %>
+      <%= button_to t("notifications.notification.open"), mark_read_notification_path(notification, redirect_to: notification.link), method: :patch, class: "btn btn-secondary btn-sm" %>
     <% end %>
     <% unless notification.read? %>
-      <%= button_to "Mark read", mark_read_notification_path(notification), method: :patch, class: "btn btn-ghost btn-sm" %>
+      <%= button_to t("notifications.notification.mark_read"), mark_read_notification_path(notification), method: :patch, class: "btn btn-ghost btn-sm" %>
     <% end %>
   </div>
 </div>

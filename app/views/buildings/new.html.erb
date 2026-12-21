@@ -1,5 +1,5 @@
-<%= page_title "New building", subtitle: "Add a building to your community" %>
+<%= page_title t("buildings.new.title"), subtitle: t("buildings.new.subtitle") %>
 
 <div class="card">
-  <%= render "form", building: @building, submit_label: "Create building" %>
+  <%= render "form", building: @building, submit_label: t("buildings.new.submit") %>
 </div>

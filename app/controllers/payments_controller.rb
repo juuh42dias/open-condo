@@ -26,22 +26,26 @@ class PaymentsController < ApplicationController
 
     if @payment.user.nil?
       @payment.valid?
-      @payment.errors.add(:base, "Selected unit has no resident or owner to bill.")
+      @payment.errors.add(:base, :no_payer)
       @units = Unit.ordered.includes(:building)
       return render :new, status: :unprocessable_entity
     end
 
     if @payment.save
       if @payment.user != current_user
-        Notification.notify(
+        Notification.notify_localized(
           user: @payment.user,
-          title: "New charge added: #{@payment.payment_type_label}",
-          body: "#{helpers.money(@payment.amount)} due #{@payment.due_date.strftime('%b %-d, %Y')} · #{@payment.description}",
+          title_key: "notifications.payments.new_charge_title",
+          body_key: "notifications.payments.new_charge_body",
+          type: @payment.payment_type_label,
+          amount: helpers.money(@payment.amount),
+          due_date: l(@payment.due_date, format: :short),
+          description: @payment.description,
           link: payment_path(@payment),
           category: "payment"
         )
       end
-      redirect_to @payment, notice: "Charge created."
+      redirect_to @payment, notice: t("flash.payments.created")
     else
       @units = Unit.ordered.includes(:building)
       render :new, status: :unprocessable_entity
@@ -50,32 +54,32 @@ class PaymentsController < ApplicationController
 
   def mark_paid
     @payment.mark_as_paid!
-    notify_billed_user("Payment received", "#{helpers.money(@payment.amount)} · #{@payment.description}")
-    redirect_to @payment, notice: "Payment marked as paid.", status: :see_other
+    notify_billed_user("paid_title", "paid_body")
+    redirect_to @payment, notice: t("flash.payments.marked_paid"), status: :see_other
   end
 
   def mark_pending
     @payment.mark_as_pending!
-    notify_billed_user("Payment marked pending", "#{helpers.money(@payment.amount)} · #{@payment.description}")
-    redirect_to @payment, notice: "Payment marked as pending.", status: :see_other
+    notify_billed_user("pending_title", "pending_body")
+    redirect_to @payment, notice: t("flash.payments.marked_pending"), status: :see_other
   end
 
   def generate_monthly
     amount = params[:amount].to_d
-    return redirect_to payments_path, alert: "Enter a valid amount." if amount <= 0
+    return redirect_to payments_path, alert: t("flash.payments.invalid_amount") if amount <= 0
 
     created = Payment.generate_monthly_fees!(amount: amount)
-    redirect_to payments_path, notice: "#{created} monthly charge(s) generated."
+    redirect_to payments_path, notice: t("flash.payments.monthly_generated", count: created)
   end
 
   def mark_overdue
     count = Payment.mark_overdue!
-    redirect_to payments_path, notice: "#{count} charge(s) marked overdue.", status: :see_other
+    redirect_to payments_path, notice: t("flash.payments.overdue_marked", count: count), status: :see_other
   end
 
   def apply_late_fees
     created = Payment.apply_late_fees!(percentage: 2.0)
-    redirect_to payments_path, notice: "#{created} late fee(s) applied.", status: :see_other
+    redirect_to payments_path, notice: t("flash.payments.late_fees_applied", count: created), status: :see_other
   end
 
   private
@@ -93,16 +97,24 @@ class PaymentsController < ApplicationController
   def authorize_payment_access!
     return if staff_user? || current_user.units.exists?(id: @payment.unit_id)
 
-    redirect_to root_path, alert: "You are not authorized to view this payment."
+    redirect_to root_path, alert: t("flash.payments.unauthorized_view")
   end
 
   def payment_params
     params.require(:payment).permit(:amount, :payment_type, :due_date, :description, :status, :unit_id)
   end
 
-  def notify_billed_user(title, body)
+  def notify_billed_user(title_suffix, body_suffix)
     return if @payment.user == current_user
 
-    Notification.notify(user: @payment.user, title: title, body: body, link: payment_path(@payment), category: "payment")
+    Notification.notify_localized(
+      user: @payment.user,
+      title_key: "notifications.payments.#{title_suffix}",
+      body_key: "notifications.payments.#{body_suffix}",
+      amount: helpers.money(@payment.amount),
+      description: @payment.description,
+      link: payment_path(@payment),
+      category: "payment"
+    )
   end
 end

@@ -13,14 +13,14 @@ class NotificationsController < ApplicationController
     @notification.mark_read!
 
     respond_to do |format|
-      format.html { redirect_to safe_redirect_target, notice: "Notification marked as read." }
+      format.html { redirect_to safe_redirect_target, notice: t("flash.notifications.marked_read") }
       format.json { render json: { unread_count: current_user.notifications.unread.count } }
     end
   end
 
   def mark_all_read
     current_user.notifications.unread.update_all(read_at: Time.current)
-    redirect_to notifications_path, notice: "All notifications marked as read.", status: :see_other
+    redirect_to notifications_path, notice: t("flash.notifications.all_marked_read"), status: :see_other
   end
 
   # Lightweight JSON endpoint consumed by the PWA for live badge updates and

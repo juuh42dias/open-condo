@@ -1,5 +1,5 @@
-<%= page_title "New maintenance request", subtitle: "Tell us what needs fixing" %>
+<%= page_title t("maintenance_requests.new.title"), subtitle: t("maintenance_requests.new.subtitle") %>
 
 <div class="card">
-  <%= render "form", maintenance_request: @maintenance_request, units: @units, submit_label: "Submit request" %>
+  <%= render "form", maintenance_request: @maintenance_request, units: @units, submit_label: t("maintenance_requests.new.submit") %>
 </div>

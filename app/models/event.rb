@@ -48,16 +48,16 @@ class Event < ApplicationRecord
   end
 
   def category_label
-    category.to_s.titleize
+    I18n.t("enums.event.category.#{category}", default: category.to_s.titleize)
   end
 
   def when_label
     return "—" unless starts_at
 
     if ends_at.present?
-      "#{starts_at.strftime('%b %-d, %Y · %H:%M')} – #{ends_at.strftime('%H:%M')}"
+      "#{I18n.l(starts_at, format: :long)} – #{I18n.l(ends_at, format: :time_only)}"
     else
-      starts_at.strftime("%b %-d, %Y · %H:%M")
+      I18n.l(starts_at, format: :long)
     end
   end
 
@@ -67,6 +67,6 @@ class Event < ApplicationRecord
     return unless starts_at && ends_at
     return if ends_at > starts_at
 
-    errors.add(:ends_at, "must be after the start time")
+    errors.add(:ends_at, :after_start_time)
   end
 end

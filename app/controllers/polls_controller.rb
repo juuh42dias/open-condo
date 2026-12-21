@@ -21,14 +21,16 @@ class PollsController < ApplicationController
     @poll = current_user.polls.new(poll_params)
 
     if @poll.save
-      Notification.notify_many(
+      Notification.notify_many_localized(
         User.residents_and_owners_of_building(@poll.building_id),
-        title: "New poll: #{@poll.title}",
-        body: @poll.description.presence&.truncate(140),
+        title_key: "notifications.polls.new_title",
+        body_key: "notifications.polls.new_body",
+        title: @poll.title,
+        body: @poll.description.presence&.truncate(140).to_s,
         link: poll_path(@poll),
         category: "poll"
       )
-      redirect_to @poll, notice: "Poll published."
+      redirect_to @poll, notice: t("flash.polls.published")
     else
       (3 - @poll.poll_options.size).times { @poll.poll_options.build } if @poll.poll_options.size < 3
       render :new, status: :unprocessable_entity
@@ -39,7 +41,7 @@ class PollsController < ApplicationController
 
   def update
     if @poll.update(poll_params)
-      redirect_to @poll, notice: "Poll updated."
+      redirect_to @poll, notice: t("flash.polls.updated")
     else
       render :edit, status: :unprocessable_entity
     end
@@ -49,28 +51,28 @@ class PollsController < ApplicationController
     option = @poll.poll_options.find(params[:poll_option_id])
 
     if @poll.voted_by?(current_user)
-      return redirect_to @poll, alert: "You have already voted in this poll."
+      return redirect_to @poll, alert: t("flash.polls.already_voted")
     end
 
     @poll.votes.create!(user: current_user, poll_option: option)
-    redirect_to @poll, notice: "Vote counted."
+    redirect_to @poll, notice: t("flash.polls.vote_counted")
   rescue ActiveRecord::RecordNotFound, ActiveRecord::RecordInvalid => e
-    redirect_to @poll, alert: "Could not count vote: #{e.message}"
+    redirect_to @poll, alert: t("flash.polls.vote_failed", message: e.message)
   end
 
   def close
     @poll.close!
-    redirect_to @poll, notice: "Poll closed.", status: :see_other
+    redirect_to @poll, notice: t("flash.polls.closed"), status: :see_other
   end
 
   def reopen
     @poll.reopen!
-    redirect_to @poll, notice: "Poll reopened.", status: :see_other
+    redirect_to @poll, notice: t("flash.polls.reopened"), status: :see_other
   end
 
   def destroy
     @poll.destroy
-    redirect_to polls_path, notice: "Poll deleted.", status: :see_other
+    redirect_to polls_path, notice: t("flash.polls.deleted"), status: :see_other
   end
 
   private
@@ -90,7 +92,7 @@ class PollsController < ApplicationController
     return if staff_user?
     return if current_user.units.exists?(building_id: @poll.building_id)
 
-    redirect_to root_path, alert: "You are not authorized to view this poll."
+    redirect_to root_path, alert: t("flash.polls.unauthorized_view")
   end
 
   def poll_params

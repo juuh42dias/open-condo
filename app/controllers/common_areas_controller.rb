@@ -19,7 +19,7 @@ class CommonAreasController < ApplicationController
     @common_area = @building.common_areas.new(common_area_params)
 
     if @common_area.save
-      redirect_to [@building, @common_area], notice: "Common area was successfully created."
+      redirect_to [@building, @common_area], notice: t("flash.common_areas.created")
     else
       render :new, status: :unprocessable_entity
     end
@@ -29,7 +29,7 @@ class CommonAreasController < ApplicationController
 
   def update
     if @common_area.update(common_area_params)
-      redirect_to [@building, @common_area], notice: "Common area was successfully updated."
+      redirect_to [@building, @common_area], notice: t("flash.common_areas.updated")
     else
       render :edit, status: :unprocessable_entity
     end
@@ -37,7 +37,7 @@ class CommonAreasController < ApplicationController
 
   def destroy
     @common_area.destroy
-    redirect_to @building, notice: "Common area was deleted.", status: :see_other
+    redirect_to @building, notice: t("flash.common_areas.deleted"), status: :see_other
   end
 
   private

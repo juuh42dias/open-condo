@@ -24,12 +24,12 @@ class ViolationsController < ApplicationController
 
     unless available_units.exists?(id: @violation.unit_id)
       @units = available_units
-      @violation.errors.add(:unit, "is not available to you")
+      @violation.errors.add(:unit, :not_available)
       return render :new, status: :unprocessable_entity
     end
 
     if @violation.save
-      redirect_to @violation, notice: "Violation reported."
+      redirect_to @violation, notice: t("flash.violations.reported")
     else
       @units = available_units
       render :new, status: :unprocessable_entity
@@ -42,7 +42,7 @@ class ViolationsController < ApplicationController
 
   def update
     if @violation.update(violation_params)
-      redirect_to @violation, notice: "Violation updated."
+      redirect_to @violation, notice: t("flash.violations.updated")
     else
       @units = available_units
       render :edit, status: :unprocessable_entity
@@ -51,37 +51,39 @@ class ViolationsController < ApplicationController
 
   def acknowledge
     @violation.acknowledge!
-    redirect_to @violation, notice: "Violation acknowledged.", status: :see_other
+    redirect_to @violation, notice: t("flash.violations.acknowledged"), status: :see_other
   end
 
   def resolve
     @violation.resolve!
-    redirect_to @violation, notice: "Violation resolved.", status: :see_other
+    redirect_to @violation, notice: t("flash.violations.resolved"), status: :see_other
   end
 
   def dismiss
     @violation.dismiss!
-    redirect_to @violation, notice: "Violation dismissed.", status: :see_other
+    redirect_to @violation, notice: t("flash.violations.dismissed"), status: :see_other
   end
 
   def convert_to_fine
     @violation.update!(fine_amount: params[:fine_amount]) if params[:fine_amount].present?
     payment = @violation.convert_to_fine!
-    Notification.notify(
+    Notification.notify_localized(
       user: payment.user,
-      title: "Violation fine issued",
-      body: "#{helpers.money(payment.amount)} · #{@violation.title}",
+      title_key: "notifications.violations.fine_title",
+      body_key: "notifications.violations.fine_body",
+      amount: helpers.money(payment.amount),
+      title: @violation.title,
       link: payment_path(payment),
       category: "violation"
     )
-    redirect_to payment, notice: "Fine issued for this violation."
+    redirect_to payment, notice: t("flash.violations.fine_issued")
   rescue ActiveRecord::RecordInvalid => e
-    redirect_to @violation, alert: "Could not issue fine: #{e.record.errors.full_messages.to_sentence}"
+    redirect_to @violation, alert: t("flash.violations.fine_failed", message: e.record.errors.full_messages.to_sentence)
   end
 
   def destroy
     @violation.destroy
-    redirect_to violations_path, notice: "Violation deleted.", status: :see_other
+    redirect_to violations_path, notice: t("flash.violations.deleted"), status: :see_other
   end
 
   private
@@ -98,7 +100,7 @@ class ViolationsController < ApplicationController
   def authorize_violation_access!
     return if staff_user? || @violation.reported_by == current_user || current_user.units.exists?(id: @violation.unit_id)
 
-    redirect_to root_path, alert: "You are not authorized to view this violation."
+    redirect_to root_path, alert: t("flash.violations.unauthorized_view")
   end
 
   def violation_params

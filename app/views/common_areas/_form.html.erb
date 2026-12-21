@@ -3,7 +3,7 @@
 
   <div class="form-group">
     <%= f.label :name, class: "form-label" %>
-    <%= f.text_field :name, class: "form-control", placeholder: "Swimming pool", required: true %>
+    <%= f.text_field :name, class: "form-control", placeholder: t("common_areas.form.name_placeholder"), required: true %>
   </div>
 
   <div class="form-group">
@@ -17,14 +17,14 @@
       <%= f.number_field :capacity, class: "form-control", min: 1, required: true %>
     </div>
     <div class="form-group">
-      <%= f.label :hourly_rate, "Hourly rate", class: "form-label" %>
+      <%= f.label :hourly_rate, class: "form-label" %>
       <%= f.number_field :hourly_rate, class: "form-control", step: "0.01", min: 0, required: true %>
-      <span class="form-hint">Enter 0 to make this area free to book.</span>
+      <span class="form-hint"><%= t("common_areas.form.rate_hint") %></span>
     </div>
   </div>
 
   <div class="form-actions">
     <%= f.submit submit_label, class: "btn btn-primary" %>
-    <%= link_to "Cancel", (common_area.persisted? ? [building, common_area] : building), class: "btn btn-ghost" %>
+    <%= link_to t("common.cancel"), (common_area.persisted? ? [building, common_area] : building), class: "btn btn-ghost" %>
   </div>
 <% end %>

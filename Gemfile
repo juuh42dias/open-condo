@@ -25,6 +25,9 @@ gem "stimulus-rails", "~> 1.3"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder", "~> 2.15"
 
+# Locale data (date/time formats, pluralization, validation messages) for pt-BR, es and more
+gem "rails-i18n", "~> 8.1"
+
 # Rails 8 database-backed adapters for cache, Active Job and Action Cable
 gem "solid_cache", "~> 1.0"
 gem "solid_queue", "~> 1.7"

@@ -1,58 +1,58 @@
-<%= page_title @package.recipient_name, subtitle: "Parcel for #{@package.unit&.label}" do %>
+<%= page_title @package.recipient_name, subtitle: t("packages.show.subtitle", unit: @package.unit&.label) do %>
   <% if staff_user? && @package.awaiting_pickup? %>
     <% if @package.status == "received" %>
-      <%= button_to "Notify resident", notify_pickup_package_path(@package), method: :patch, class: "btn btn-secondary" %>
+      <%= button_to t("packages.show.notify_resident"), notify_pickup_package_path(@package), method: :patch, class: "btn btn-secondary" %>
     <% end %>
-    <%= button_to "Mark picked up", mark_picked_up_package_path(@package), method: :patch, class: "btn btn-primary" %>
+    <%= button_to t("packages.show.mark_picked_up"), mark_picked_up_package_path(@package), method: :patch, class: "btn btn-primary" %>
   <% end %>
-  <%= link_to "Back", packages_path, class: "btn btn-ghost" %>
+  <%= link_to t("common.back"), packages_path, class: "btn btn-ghost" %>
 <% end %>
 
 <div class="card">
   <div class="card-header">
-    <h2>Parcel details</h2>
+    <h2><%= t("packages.show.details") %></h2>
     <%= status_badge @package %>
   </div>
   <div class="definition-list">
     <div>
-      <div class="term">Recipient</div>
+      <div class="term"><%= t("packages.index.recipient") %></div>
       <div class="value"><%= @package.recipient_name %></div>
     </div>
     <div>
-      <div class="term">Unit</div>
+      <div class="term"><%= t("common.unit") %></div>
       <div class="value"><%= @package.unit&.label %></div>
     </div>
     <div>
-      <div class="term">Carrier</div>
+      <div class="term"><%= t("packages.form.carrier") %></div>
       <div class="value"><%= @package.carrier.presence || "—" %></div>
     </div>
     <div>
-      <div class="term">Sender</div>
+      <div class="term"><%= t("packages.form.sender") %></div>
       <div class="value"><%= @package.sender.presence || "—" %></div>
     </div>
     <div>
-      <div class="term">Tracking</div>
+      <div class="term"><%= t("packages.show.tracking") %></div>
       <div class="value"><%= @package.tracking_code.presence || "—" %></div>
     </div>
     <div>
-      <div class="term">Received</div>
-      <div class="value"><%= @package.received_at&.strftime("%b %-d, %H:%M") || "—" %></div>
+      <div class="term"><%= t("packages.show.received") %></div>
+      <div class="value"><%= @package.received_at ? l(@package.received_at, format: :short) : "—" %></div>
     </div>
     <% if @package.notified_at.present? %>
       <div>
-        <div class="term">Notified</div>
-        <div class="value"><%= @package.notified_at.strftime("%b %-d, %H:%M") %></div>
+        <div class="term"><%= t("packages.show.notified") %></div>
+        <div class="value"><%= l(@package.notified_at, format: :short) %></div>
       </div>
     <% end %>
     <% if @package.picked_up_at.present? %>
       <div>
-        <div class="term">Picked up</div>
-        <div class="value"><%= @package.picked_up_at.strftime("%b %-d, %H:%M") %></div>
+        <div class="term"><%= t("packages.show.picked_up") %></div>
+        <div class="value"><%= l(@package.picked_up_at, format: :short) %></div>
       </div>
     <% end %>
     <% if @package.notes.present? %>
       <div>
-        <div class="term">Notes</div>
+        <div class="term"><%= t("common.notes") %></div>
         <div class="value"><%= @package.notes %></div>
       </div>
     <% end %>
@@ -60,6 +60,6 @@
 
   <% if staff_user? && @package.awaiting_pickup? %>
     <hr class="divider">
-    <%= button_to "Mark returned", mark_returned_package_path(@package), method: :patch, class: "btn btn-ghost btn-sm", data: { turbo_confirm: "Mark this package as returned?" } %>
+    <%= button_to t("packages.show.mark_returned"), mark_returned_package_path(@package), method: :patch, class: "btn btn-ghost btn-sm", data: { turbo_confirm: t("packages.show.mark_returned_confirm") } %>
   <% end %>
 </div>

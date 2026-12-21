@@ -58,11 +58,13 @@ class MaintenanceRequest < ApplicationRecord
   end
 
   def category_label
-    category.presence&.titleize || "General"
+    return I18n.t("common.general") if category.blank?
+
+    I18n.t("enums.maintenance_request.category.#{category}", default: category.to_s.titleize)
   end
 
   def status_label
-    status.to_s.tr("_", " ").titleize
+    I18n.t("enums.maintenance_request.status.#{status}", default: status.to_s.tr("_", " ").titleize)
   end
 
   def comments_for(user)
@@ -74,6 +76,6 @@ class MaintenanceRequest < ApplicationRecord
   end
 
   def assignment_label
-    [assigned_to&.name, vendor_name].compact_blank.join(" · ").presence || "Unassigned"
+    [assigned_to&.name, vendor_name].compact_blank.join(" · ").presence || I18n.t("common.unassigned")
   end
 end

@@ -3,27 +3,27 @@
 
   <div class="form-group">
     <%= f.label :title, class: "form-label" %>
-    <%= f.text_field :title, class: "form-control", placeholder: "Summer BBQ by the pool", required: true %>
+    <%= f.text_field :title, class: "form-control", placeholder: t("events.form.title_placeholder"), required: true %>
   </div>
 
   <div class="form-row">
     <div class="form-group">
-      <%= f.label :building_id, "Building", class: "form-label" %>
-      <%= f.collection_select :building_id, buildings, :id, :name, { prompt: "Select a building" }, class: "form-control", required: true %>
+      <%= f.label :building_id, class: "form-label" %>
+      <%= f.collection_select :building_id, buildings, :id, :name, { prompt: t("events.form.select_building") }, class: "form-control", required: true %>
     </div>
     <div class="form-group">
       <%= f.label :category, class: "form-label" %>
-      <%= f.select :category, Event::CATEGORIES.map { |c| [c.titleize, c] }, {}, class: "form-control" %>
+      <%= f.select :category, enum_options(:event, :category, Event::CATEGORIES), {}, class: "form-control" %>
     </div>
   </div>
 
   <div class="form-row">
     <div class="form-group">
-      <%= f.label :starts_at, "Starts at", class: "form-label" %>
+      <%= f.label :starts_at, class: "form-label" %>
       <%= f.datetime_local_field :starts_at, class: "form-control", required: true %>
     </div>
     <div class="form-group">
-      <%= f.label :ends_at, "Ends at", class: "form-label" %>
+      <%= f.label :ends_at, class: "form-label" %>
       <%= f.datetime_local_field :ends_at, class: "form-control" %>
     </div>
   </div>
@@ -31,21 +31,21 @@
   <div class="form-row">
     <div class="form-group">
       <%= f.label :location, class: "form-label" %>
-      <%= f.text_field :location, class: "form-control", placeholder: "Rooftop terrace" %>
+      <%= f.text_field :location, class: "form-control", placeholder: t("events.form.location_placeholder") %>
     </div>
     <div class="form-group">
-      <%= f.label :capacity, "Capacity (optional)", class: "form-label" %>
-      <%= f.number_field :capacity, class: "form-control", min: 1, placeholder: "Leave blank for unlimited" %>
+      <%= f.label :capacity, class: "form-label" %>
+      <%= f.number_field :capacity, class: "form-control", min: 1, placeholder: t("events.form.capacity_placeholder") %>
     </div>
   </div>
 
   <div class="form-group">
     <%= f.label :description, class: "form-label" %>
-    <%= f.text_area :description, class: "form-control", rows: 5, placeholder: "Details, agenda, what to bring…" %>
+    <%= f.text_area :description, class: "form-control", rows: 5, placeholder: t("events.form.description_placeholder") %>
   </div>
 
   <div class="form-actions">
     <%= f.submit submit_label, class: "btn btn-primary" %>
-    <%= link_to "Cancel", (event.persisted? ? event : events_path), class: "btn btn-ghost" %>
+    <%= link_to t("common.cancel"), (event.persisted? ? event : events_path), class: "btn btn-ghost" %>
   </div>
 <% end %>

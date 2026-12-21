@@ -25,19 +25,22 @@ class MaintenanceRequestsController < ApplicationController
 
     unless available_units.exists?(id: @maintenance_request.unit_id)
       @units = available_units
-      @maintenance_request.errors.add(:unit, "is not available to you")
+      @maintenance_request.errors.add(:unit, :not_available)
       return render :new, status: :unprocessable_entity
     end
 
     if @maintenance_request.save
-      Notification.notify_many(
+      Notification.notify_many_localized(
         User.staff.where.not(id: current_user.id),
-        title: "New maintenance request: #{@maintenance_request.title}",
-        body: "Unit #{@maintenance_request.unit.unit_number} · #{@maintenance_request.priority.titleize} priority",
+        title_key: "notifications.maintenance.new_request_title",
+        body_key: "notifications.maintenance.new_request_body",
+        title: @maintenance_request.title,
+        unit: @maintenance_request.unit.unit_number,
+        priority: I18n.t("helpers.priority.#{@maintenance_request.priority}"),
         link: maintenance_request_path(@maintenance_request),
         category: "maintenance"
       )
-      redirect_to @maintenance_request, notice: "Maintenance request submitted."
+      redirect_to @maintenance_request, notice: t("flash.maintenance_requests.submitted")
     else
       @units = available_units
       render :new, status: :unprocessable_entity
@@ -54,15 +57,18 @@ class MaintenanceRequestsController < ApplicationController
 
     if @maintenance_request.update(request_params)
       if staff_user? && @maintenance_request.user != current_user && (previous_status != @maintenance_request.status || @maintenance_request.saved_change_to_assigned_to_id?)
-        Notification.notify(
+        Notification.notify_localized(
           user: @maintenance_request.user,
-          title: "Maintenance request updated: #{@maintenance_request.title}",
-          body: "Status: #{@maintenance_request.status_label} · #{@maintenance_request.assignment_label}",
+          title_key: "notifications.maintenance.updated_title",
+          body_key: "notifications.maintenance.updated_body",
+          title: @maintenance_request.title,
+          status: @maintenance_request.status_label,
+          assignment: @maintenance_request.assignment_label,
           link: maintenance_request_path(@maintenance_request),
           category: "maintenance"
         )
       end
-      redirect_to @maintenance_request, notice: "Maintenance request updated."
+      redirect_to @maintenance_request, notice: t("flash.maintenance_requests.updated")
     else
       @units = available_units
       @staff_members = User.staff.ordered
@@ -72,29 +78,29 @@ class MaintenanceRequestsController < ApplicationController
 
   def start
     @maintenance_request.mark_in_progress!
-    notify_request_owner("Maintenance request started", "Your request is now in progress.")
-    redirect_to @maintenance_request, notice: "Request marked as in progress.", status: :see_other
+    notify_request_owner("started_title", "started_body")
+    redirect_to @maintenance_request, notice: t("flash.maintenance_requests.in_progress"), status: :see_other
   end
 
   def complete
     @maintenance_request.mark_completed!
-    notify_request_owner("Maintenance request completed", "Your request has been marked complete.")
-    redirect_to @maintenance_request, notice: "Request marked as completed.", status: :see_other
+    notify_request_owner("completed_title", "completed_body")
+    redirect_to @maintenance_request, notice: t("flash.maintenance_requests.completed"), status: :see_other
   end
 
   def cancel
     unless staff_user? || @maintenance_request.user == current_user
-      return redirect_to root_path, alert: "You are not authorized to perform this action."
+      return redirect_to root_path, alert: t("flash.unauthorized")
     end
 
     @maintenance_request.cancel!
-    notify_request_owner("Maintenance request cancelled", "The request was cancelled.")
-    redirect_to @maintenance_request, notice: "Request cancelled.", status: :see_other
+    notify_request_owner("cancelled_title", "cancelled_body")
+    redirect_to @maintenance_request, notice: t("flash.maintenance_requests.cancelled"), status: :see_other
   end
 
   def destroy
     @maintenance_request.destroy
-    redirect_to maintenance_requests_path, notice: "Request deleted.", status: :see_other
+    redirect_to maintenance_requests_path, notice: t("flash.maintenance_requests.deleted"), status: :see_other
   end
 
   private
@@ -111,7 +117,7 @@ class MaintenanceRequestsController < ApplicationController
   def authorize_request_access!
     return if staff_user? || @maintenance_request.user == current_user
 
-    redirect_to root_path, alert: "You are not authorized to view this request."
+    redirect_to root_path, alert: t("flash.maintenance_requests.unauthorized_view")
   end
 
   def request_params
@@ -121,13 +127,14 @@ class MaintenanceRequestsController < ApplicationController
     params.require(:maintenance_request).permit(*permitted)
   end
 
-  def notify_request_owner(title, body)
+  def notify_request_owner(title_suffix, body_suffix)
     return if @maintenance_request.user == current_user
 
-    Notification.notify(
+    Notification.notify_localized(
       user: @maintenance_request.user,
-      title: "#{title}: #{@maintenance_request.title}",
-      body: body,
+      title_key: "notifications.maintenance.#{title_suffix}",
+      body_key: "notifications.maintenance.#{body_suffix}",
+      title: @maintenance_request.title,
       link: maintenance_request_path(@maintenance_request),
       category: "maintenance"
     )

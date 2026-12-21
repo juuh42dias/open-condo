@@ -9,7 +9,7 @@ class BoardCommentsController < ApplicationController
 
     if @comment.save
       notify_post_author
-      redirect_to @post, notice: "Comment added."
+      redirect_to @post, notice: t("flash.board_comments.created")
     else
       redirect_to @post, alert: @comment.errors.full_messages.to_sentence
     end
@@ -17,11 +17,11 @@ class BoardCommentsController < ApplicationController
 
   def destroy
     unless @comment.deletable_by?(current_user)
-      return redirect_to @post, alert: "You can only delete your own comments."
+      return redirect_to @post, alert: t("flash.board_comments.unauthorized_delete")
     end
 
     @comment.destroy
-    redirect_to @post, notice: "Comment deleted.", status: :see_other
+    redirect_to @post, notice: t("flash.board_comments.deleted"), status: :see_other
   end
 
   private
@@ -37,7 +37,7 @@ class BoardCommentsController < ApplicationController
   def authorize_post_access!
     return if staff_user? || current_user.units.exists?(building_id: @post.building_id)
 
-    redirect_to board_posts_path, alert: "You are not authorized to view this post."
+    redirect_to board_posts_path, alert: t("flash.board_posts.unauthorized_view")
   end
 
   def comment_params
@@ -47,9 +47,12 @@ class BoardCommentsController < ApplicationController
   def notify_post_author
     return if @post.user == current_user
 
-    Notification.notify(
+    Notification.notify_localized(
       user: @post.user,
-      title: "#{current_user.name} commented on #{@post.title}",
+      title_key: "notifications.board_comments.reply_title",
+      body_key: "notifications.board_comments.reply_body",
+      name: current_user.name,
+      title: @post.title,
       body: @comment.body.truncate(140),
       link: board_post_path(@post),
       category: "board"

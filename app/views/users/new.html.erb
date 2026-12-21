@@ -1,5 +1,5 @@
-<%= page_title "Add user", subtitle: "Create an account for a resident, owner or manager" %>
+<%= page_title t("users.new.title"), subtitle: t("users.new.subtitle") %>
 
 <div class="card">
-  <%= render "form", user: @user, units: @units, selected_unit_id: @selected_unit_id, submit_label: "Create user" %>
+  <%= render "form", user: @user, units: @units, selected_unit_id: @selected_unit_id, submit_label: t("users.new.submit") %>
 </div>

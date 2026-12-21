@@ -3,50 +3,50 @@
 
   <div class="form-group">
     <%= f.label :title, class: "form-label" %>
-    <%= f.text_field :title, class: "form-control", placeholder: "2026 Annual Budget", required: true %>
+    <%= f.text_field :title, class: "form-control", placeholder: t("documents.form.title_placeholder"), required: true %>
   </div>
 
   <div class="form-row">
     <div class="form-group">
       <%= f.label :category, class: "form-label" %>
-      <%= f.select :category, Document::CATEGORIES.map { |c| [c.tr("_", " ").titleize, c] }, {}, class: "form-control" %>
+      <%= f.select :category, enum_options(:document, :category, Document::CATEGORIES), {}, class: "form-control" %>
     </div>
     <div class="form-group">
-      <%= f.label :building_id, "Building", class: "form-label" %>
-      <%= f.collection_select :building_id, Building.ordered, :id, :name, { include_blank: "All buildings (community-wide)" }, class: "form-control" %>
+      <%= f.label :building_id, class: "form-label" %>
+      <%= f.collection_select :building_id, Building.ordered, :id, :name, { include_blank: t("documents.show.all_buildings_full") }, class: "form-control" %>
     </div>
   </div>
 
   <div class="form-row">
     <div class="form-group">
-      <%= f.label :published_at, "Publish at", class: "form-label" %>
+      <%= f.label :published_at, class: "form-label" %>
       <%= f.datetime_local_field :published_at, class: "form-control", required: true %>
-      <span class="form-hint">Future dates keep the document hidden from residents until then.</span>
+      <span class="form-hint"><%= t("documents.form.published_hint") %></span>
     </div>
     <div class="form-group">
-      <%= f.label :external_url, "External link (optional)", class: "form-label" %>
+      <%= f.label :external_url, class: "form-label" %>
       <%= f.url_field :external_url, class: "form-control", placeholder: "https://example.com/guide.pdf" %>
     </div>
   </div>
 
   <div class="form-group">
-    <%= f.label :file, "Upload file", class: "form-label" %>
+    <%= f.label :file, class: "form-label" %>
     <%= f.file_field :file, class: "form-control" %>
     <span class="form-hint">
-      Attach a PDF, image or office document (max 25 MB), or provide an external link above.
+      <%= t("documents.form.file_hint") %>
       <% if document.persisted? && document.file.attached? %>
-        Current file: <strong><%= document.file.filename %></strong>
+        <%= t("documents.form.current_file", file: document.file.filename) %>
       <% end %>
     </span>
   </div>
 
   <div class="form-group">
     <%= f.label :description, class: "form-label" %>
-    <%= f.text_area :description, class: "form-control", rows: 4, placeholder: "Short summary of what this document covers" %>
+    <%= f.text_area :description, class: "form-control", rows: 4, placeholder: t("documents.form.description_placeholder") %>
   </div>
 
   <div class="form-actions">
     <%= f.submit submit_label, class: "btn btn-primary" %>
-    <%= link_to "Cancel", (document.persisted? ? document : documents_path), class: "btn btn-ghost" %>
+    <%= link_to t("common.cancel"), (document.persisted? ? document : documents_path), class: "btn btn-ghost" %>
   </div>
 <% end %>

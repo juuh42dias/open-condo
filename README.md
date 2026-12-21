@@ -28,6 +28,14 @@ A comprehensive Ruby on Rails application for managing residential condominium c
 - **Polls** — surveys and e-voting with one-vote-per-user enforcement and live results.
 - **Payments** — dues and charges with monthly fee generation, overdue sweep, late fees and collection metrics.
 
+### 🌎 Localization (i18n)
+
+- **English (US)** (`en-US`, default), **Português (Brasil)** (`pt-BR`) and **Español** (`es`).
+- Language switcher on the sign-in screen and in the account menu (topbar); choice is persisted in the session and in `users.locale`.
+- Signed-out visitors are automatically matched from the browser's `Accept-Language` header.
+- Localized UI, navigation, forms, validation messages (via `rails-i18n`), dates/times, currency formatting, flash messages, email templates, in-app notifications (delivered in each recipient's preferred language), CSV export headers and the offline PWA page.
+- Locale files live in `config/locales/` (`*.yml` core + `*.views.yml` screens) with a test enforcing key parity across all three languages.
+
 ### 🚀 Community & Operations (new)
 
 - **Notification center** — unread badge, mark read/mark all read, live prepend via Turbo Streams, JSON feed (`/notifications/feed.json`), and browser notifications.
@@ -65,6 +73,7 @@ View unit information, submit maintenance requests, book common areas, view noti
 - **Action Cable** Solid Cable in production (async in development, test in tests)
 - **File uploads** Active Storage with local disk service
 - **Authentication** Devise 5
+- **Localization** Rails I18n + `rails-i18n` (en-US, pt-BR, es)
 - **UI** ERB templates with a custom design system, mobile-first navigation, safe-area support
 - **Deployment** Docker + Kamal
 - **Testing** Rails Minitest integration/model/job tests

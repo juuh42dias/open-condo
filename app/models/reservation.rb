@@ -54,7 +54,7 @@ class Reservation < ApplicationRecord
   def time_range_label
     return "—" unless start_time && end_time
 
-    "#{start_time.strftime('%b %-d, %Y %H:%M')} - #{end_time.strftime('%H:%M')}"
+    "#{I18n.l(start_time, format: :short)} – #{I18n.l(end_time, format: :time_only)}"
   end
 
   private
@@ -62,7 +62,7 @@ class Reservation < ApplicationRecord
   def end_time_after_start_time
     return unless start_time && end_time
 
-    errors.add(:end_time, "must be after start time") if end_time <= start_time
+    errors.add(:end_time, :after_start_time) if end_time <= start_time
   end
 
   def no_overlapping_reservations
@@ -72,14 +72,14 @@ class Reservation < ApplicationRecord
       .where(status: %w[confirmed pending])
       .where("(start_time < ? AND end_time > ?)", end_time, start_time)
 
-    errors.add(:base, "This time slot is already booked") if overlapping.exists?
+    errors.add(:base, :slot_taken) if overlapping.exists?
   end
 
   def reservation_within_future
     return unless start_time
     return if persisted? && !start_time_changed?
 
-    errors.add(:start_time, "must be in the future") if start_time < Time.current
+    errors.add(:start_time, :must_be_future) if start_time < Time.current
   end
 
   def calculate_total_cost

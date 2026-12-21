@@ -5,7 +5,7 @@ class Visitor < ApplicationRecord
 
   validates :name, presence: true, length: { minimum: 2 }
   validates :id_number, presence: true, uniqueness: true
-  validates :phone, presence: true, format: { with: /\A\+?\d+\z/, message: "only allows numbers" }
+  validates :phone, presence: true, format: { with: /\A\+?\d+\z/, message: :only_numbers }
   validates :visit_date, presence: true
   validates :purpose, presence: true, length: { minimum: 5 }
   validates :approved, inclusion: { in: [true, false] }
@@ -45,11 +45,17 @@ class Visitor < ApplicationRecord
   end
 
   def status_label
-    return "Departed" if checked_out_at.present?
-    return "On site" if checked_in_at.present?
-    return "Approved" if approved?
-    return "Expected" if visit_date && visit_date >= Date.current
-
-    "Pending"
+    key = if checked_out_at.present?
+            "departed"
+          elsif checked_in_at.present?
+            "on_site"
+          elsif approved?
+            "approved"
+          elsif visit_date && visit_date >= Date.current
+            "expected"
+          else
+            "pending"
+          end
+    I18n.t("enums.visitor.status.#{key}")
   end
 end

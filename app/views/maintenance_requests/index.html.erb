@@ -1,5 +1,5 @@
-<%= page_title "Maintenance requests", subtitle: staff_user? ? "All reported issues" : "Issues you have reported" do %>
-  <%= link_to new_maintenance_request_path, class: "btn btn-primary" do %><%= icon "plus", size: 18 %> New request<% end %>
+<%= page_title t("maintenance_requests.index.title"), subtitle: staff_user? ? t("maintenance_requests.index.subtitle_staff") : t("maintenance_requests.index.subtitle_resident") do %>
+  <%= link_to new_maintenance_request_path, class: "btn btn-primary" do %><%= icon "plus", size: 18 %> <%= t("maintenance_requests.index.new") %><% end %>
 <% end %>
 
 <div class="card">
@@ -8,11 +8,11 @@
       <table class="table">
         <thead>
           <tr>
-            <th>Request</th>
-            <th>Unit</th>
-            <th>Priority</th>
-            <th>Status</th>
-            <th>Reported</th>
+            <th><%= t("maintenance_requests.index.request") %></th>
+            <th><%= t("common.unit") %></th>
+            <th><%= t("common.priority") %></th>
+            <th><%= t("common.status") %></th>
+            <th><%= t("maintenance_requests.index.reported") %></th>
             <th class="actions"></th>
           </tr>
         </thead>
@@ -26,14 +26,14 @@
               <td class="text-muted"><%= request.unit.unit_number %></td>
               <td><%= priority_badge request.priority %></td>
               <td><%= status_badge request %></td>
-              <td class="text-muted"><%= request.created_at.strftime("%b %-d, %Y") %></td>
-              <td class="actions"><%= link_to "View", request, class: "btn btn-ghost btn-sm" %></td>
+              <td class="text-muted"><%= l(request.created_at, format: :short) %></td>
+              <td class="actions"><%= link_to t("common.view"), request, class: "btn btn-ghost btn-sm" %></td>
             </tr>
           <% end %>
         </tbody>
       </table>
     </div>
   <% else %>
-    <%= render "shared/empty_state", icon_name: "tools", title: "No maintenance requests", message: "When something needs fixing, report it here and the team will be notified.", action_label: "New request", action_path: new_maintenance_request_path %>
+    <%= render "shared/empty_state", icon_name: "tools", title: t("maintenance_requests.index.empty_title"), message: t("maintenance_requests.index.empty_message"), action_label: t("maintenance_requests.index.new"), action_path: new_maintenance_request_path %>
   <% end %>
 </div>

@@ -1,11 +1,11 @@
-<%= page_title "Edit #{@common_area.name}", subtitle: @common_area.building.name %>
+<%= page_title t("common_areas.edit.title", name: @common_area.name), subtitle: @common_area.building.name %>
 
 <div class="card">
-  <%= render "form", building: @common_area.building, common_area: @common_area, submit_label: "Save changes" %>
+  <%= render "form", building: @common_area.building, common_area: @common_area, submit_label: t("common.save_changes") %>
 </div>
 
 <div class="card">
-  <div class="card-header"><h2>Danger zone</h2></div>
-  <p class="text-muted">Deleting this common area removes all of its reservations.</p>
-  <%= button_to "Delete area", [@common_area.building, @common_area], method: :delete, class: "btn btn-danger", data: { turbo_confirm: "Delete #{@common_area.name}?" } %>
+  <div class="card-header"><h2><%= t("common.danger_zone") %></h2></div>
+  <p class="text-muted"><%= t("common_areas.edit.danger_text") %></p>
+  <%= button_to t("common_areas.edit.delete"), [@common_area.building, @common_area], method: :delete, class: "btn btn-danger", data: { turbo_confirm: t("common_areas.edit.delete_confirm", name: @common_area.name) } %>
 </div>

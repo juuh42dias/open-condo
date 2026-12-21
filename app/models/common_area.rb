@@ -14,6 +14,8 @@ class CommonArea < ApplicationRecord
   end
 
   def rate_label
-    free? ? "Free" : "#{ActiveSupport::NumberHelper.number_to_currency(hourly_rate)}/hour"
+    return I18n.t("common.free") if free?
+
+    I18n.t("common.per_hour", amount: ActiveSupport::NumberHelper.number_to_currency(hourly_rate))
   end
 end

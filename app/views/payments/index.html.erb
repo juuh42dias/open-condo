@@ -1,30 +1,30 @@
-<%= page_title "Payments", subtitle: staff_user? ? "Dues and charges across the community" : "Your dues and charges" do %>
+<%= page_title t("payments.index.title"), subtitle: staff_user? ? t("payments.index.subtitle_staff") : t("payments.index.subtitle_resident") do %>
   <% if staff_user? %>
-    <%= link_to new_payment_path, class: "btn btn-primary" do %><%= icon "plus", size: 18 %> Add charge<% end %>
+    <%= link_to new_payment_path, class: "btn btn-primary" do %><%= icon "plus", size: 18 %> <%= t("payments.index.add_charge") %><% end %>
   <% end %>
 <% end %>
 
 <% if staff_user? %>
   <div class="card billing-card">
-    <div class="card-header"><h2>Billing tools</h2><span class="text-muted">Monthly dues and collections</span></div>
+    <div class="card-header"><h2><%= t("payments.index.billing_title") %></h2><span class="text-muted"><%= t("payments.index.billing_subtitle") %></span></div>
     <div class="billing-tools">
       <%= form_with url: generate_monthly_payments_path, method: :post, class: "billing-tool-form" do |f| %>
         <div class="form-group">
-          <%= label_tag :amount, "Monthly fee per unit", class: "form-label" %>
+          <%= label_tag :amount, t("payments.index.monthly_fee_label"), class: "form-label" %>
           <div class="input-group">
             <span class="input-prefix" aria-hidden="true">$</span>
             <%= number_field_tag :amount, 500, step: "0.01", min: 1, required: true, class: "form-control" %>
           </div>
         </div>
-        <%= f.submit "Generate monthly fees", class: "btn btn-secondary", data: { turbo_confirm: "Generate monthly fees for every eligible unit this month?" } %>
+        <%= f.submit t("payments.index.generate_monthly"), class: "btn btn-secondary", data: { turbo_confirm: t("payments.index.generate_monthly_confirm") } %>
       <% end %>
-      <%= button_to "Mark past-due charges overdue", mark_overdue_payments_path, method: :post, class: "btn btn-ghost", form_class: "billing-tool-form", data: { turbo_confirm: "Mark all past-due unpaid charges as overdue?" } %>
-      <%= button_to "Apply 2% late fees", apply_late_fees_payments_path, method: :post, class: "btn btn-ghost", form_class: "billing-tool-form", data: { turbo_confirm: "Apply a 2% late fee to every overdue charge?" } %>
+      <%= button_to t("payments.index.mark_overdue"), mark_overdue_payments_path, method: :post, class: "btn btn-ghost", form_class: "billing-tool-form", data: { turbo_confirm: t("payments.index.mark_overdue_confirm") } %>
+      <%= button_to t("payments.index.apply_late_fees"), apply_late_fees_payments_path, method: :post, class: "btn btn-ghost", form_class: "billing-tool-form", data: { turbo_confirm: t("payments.index.apply_late_fees_confirm") } %>
     </div>
     <% if @summary %>
       <div class="list-meta billing-summary">
-        <span>Collection rate <%= @summary[:collection_rate] %>%</span>
-        <span>Overdue <%= money(@summary[:overdue_total]) %> (<%= @summary[:overdue_count] %>)</span>
+        <span><%= t("payments.index.collection_rate", rate: @summary[:collection_rate]) %></span>
+        <span><%= t("payments.index.overdue_summary", amount: money(@summary[:overdue_total]), count: @summary[:overdue_count]) %></span>
       </div>
     <% end %>
   </div>
@@ -35,21 +35,21 @@
     <span class="stat-icon green"><%= icon "card" %></span>
     <div class="stat-body">
       <div class="stat-value"><%= money(@payments.select(&:paid?).sum(&:amount)) %></div>
-      <div class="stat-label">Collected</div>
+      <div class="stat-label"><%= t("payments.index.collected") %></div>
     </div>
   </div>
   <div class="stat-card">
     <span class="stat-icon yellow"><%= icon "clock" %></span>
     <div class="stat-body">
       <div class="stat-value"><%= money(@total_pending) %></div>
-      <div class="stat-label">Pending</div>
+      <div class="stat-label"><%= t("payments.index.pending") %></div>
     </div>
   </div>
   <div class="stat-card">
     <span class="stat-icon red"><%= icon "alert" %></span>
     <div class="stat-body">
       <div class="stat-value"><%= @payments.count { |p| p.overdue? && !p.paid? } %></div>
-      <div class="stat-label">Overdue</div>
+      <div class="stat-label"><%= t("payments.index.overdue") %></div>
     </div>
   </div>
 </div>
@@ -60,11 +60,11 @@
       <table class="table">
         <thead>
           <tr>
-            <th>Description</th>
-            <th>Unit</th>
-            <th class="num">Amount</th>
-            <th>Due</th>
-            <th>Status</th>
+            <th><%= t("common.description") %></th>
+            <th><%= t("common.unit") %></th>
+            <th class="num"><%= t("common.amount") %></th>
+            <th><%= t("payments.index.due") %></th>
+            <th><%= t("common.status") %></th>
             <th class="actions"></th>
           </tr>
         </thead>
@@ -77,11 +77,11 @@
               </td>
               <td class="text-muted"><%= payment.unit.unit_number %></td>
               <td class="num"><%= money(payment.amount) %></td>
-              <td class="text-muted"><%= payment.due_date.strftime("%b %-d, %Y") %></td>
+              <td class="text-muted"><%= l(payment.due_date, format: :short) %></td>
               <td><%= status_badge payment %></td>
               <td class="actions">
                 <% if staff_user? && !payment.paid? %>
-                  <%= button_to "Mark paid", mark_paid_payment_path(payment), method: :patch, class: "btn btn-success btn-sm" %>
+                  <%= button_to t("payments.index.mark_paid"), mark_paid_payment_path(payment), method: :patch, class: "btn btn-success btn-sm" %>
                 <% end %>
               </td>
             </tr>
@@ -90,6 +90,6 @@
       </table>
     </div>
   <% else %>
-    <%= render "shared/empty_state", icon_name: "card", title: "No payments", message: (staff_user? ? "Add the first charge to start tracking dues." : "There are no charges to show yet.") %>
+    <%= render "shared/empty_state", icon_name: "card", title: t("payments.index.empty_title"), message: (staff_user? ? t("payments.index.empty_staff") : t("payments.index.empty_resident")) %>
   <% end %>
 </div>

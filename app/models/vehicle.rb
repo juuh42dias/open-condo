@@ -45,17 +45,19 @@ class Vehicle < ApplicationRecord
   end
 
   def status_label
-    return "Expired" if approved? && expired?
-    return "Pending" if pending?
-
-    permit_status.to_s.titleize
+    key = if approved? && expired?
+            "expired"
+          else
+            permit_status
+          end
+    I18n.t("enums.vehicle.permit_status.#{key}", default: permit_status.to_s.titleize)
   end
 
   def vehicle_type_label
-    vehicle_type.to_s.titleize
+    I18n.t("enums.vehicle.vehicle_type.#{vehicle_type}", default: vehicle_type.to_s.titleize)
   end
 
   def description
-    [color, make, model].compact_blank.join(" ")
+    I18n.t("vehicles.description", color: color, make: make, model: model).strip
   end
 end

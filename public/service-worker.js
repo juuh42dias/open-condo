@@ -5,7 +5,7 @@
  * - Clears cached pages on sign-out so shared devices never leak private data.
  * - Handles Web Push + notification click events.
  */
-const VERSION = "opencondo-v3";
+const VERSION = "opencondo-v4";
 const STATIC_CACHE = `${VERSION}-static`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 const PAGE_CACHE = `${VERSION}-pages`;
@@ -186,9 +186,15 @@ self.addEventListener("push", (event) => {
     payload = { body: event.data ? event.data.text() : "" };
   }
 
+  const language = String((self.navigator && self.navigator.language) || "en").toLowerCase();
+  const fallbackBody = language.startsWith("pt")
+    ? "Você tem uma nova atualização."
+    : language.startsWith("es")
+      ? "Tienes una nueva actualización."
+      : "You have a new update.";
   const title = payload.title || "OpenCondo";
   const options = {
-    body: payload.body || "You have a new update.",
+    body: payload.body || fallbackBody,
     icon: "/icons/icon-192.png",
     badge: "/icons/badge-96.png",
     tag: payload.tag || "opencondo-notification",

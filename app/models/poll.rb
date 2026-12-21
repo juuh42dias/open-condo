@@ -57,6 +57,6 @@ class Poll < ApplicationRecord
   def at_least_two_options
     return if poll_options.reject(&:marked_for_destruction?).size >= 2
 
-    errors.add(:poll_options, "must have at least two options")
+    errors.add(:poll_options, :at_least_two_options)
   end
 end

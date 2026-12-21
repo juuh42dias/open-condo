@@ -1,8 +1,8 @@
-<%= page_title "Expenses", subtitle: "Vendor bills and operating costs" do %>
+<%= page_title t("expenses.index.title"), subtitle: t("expenses.index.subtitle") do %>
   <%= link_to export_reports_path(type: "expenses", building_id: params[:building_id]), class: "btn btn-secondary" do %>
-    <%= icon "download", size: 18 %> Export CSV
+    <%= icon "download", size: 18 %> <%= t("expenses.index.export") %>
   <% end %>
-  <%= link_to new_expense_path, class: "btn btn-primary" do %><%= icon "plus", size: 18 %> Add expense<% end %>
+  <%= link_to new_expense_path, class: "btn btn-primary" do %><%= icon "plus", size: 18 %> <%= t("expenses.index.add") %><% end %>
 <% end %>
 
 <div class="grid grid-stats">
@@ -10,32 +10,32 @@
     <span class="stat-icon red"><%= icon "receipt" %></span>
     <div class="stat-body">
       <div class="stat-value"><%= money(@total) %></div>
-      <div class="stat-label">Total expenses</div>
+      <div class="stat-label"><%= t("expenses.index.total") %></div>
     </div>
   </div>
   <div class="stat-card">
     <span class="stat-icon green"><%= icon "check" %></span>
     <div class="stat-body">
       <div class="stat-value"><%= money(@paid_total) %></div>
-      <div class="stat-label">Paid</div>
+      <div class="stat-label"><%= t("expenses.index.paid") %></div>
     </div>
   </div>
   <div class="stat-card">
     <span class="stat-icon yellow"><%= icon "clock" %></span>
     <div class="stat-body">
       <div class="stat-value"><%= money(@pending_total) %></div>
-      <div class="stat-label">Pending</div>
+      <div class="stat-label"><%= t("expenses.index.pending") %></div>
     </div>
   </div>
 </div>
 
 <%= form_with url: expenses_path, method: :get, class: "filters" do |f| %>
-  <%= select_tag :building_id, options_from_collection_for_select(@buildings, :id, :name, params[:building_id]), include_blank: "All buildings", class: "form-control", style: "max-width: 200px;", "aria-label": "Filter by building" %>
-  <%= select_tag :category, options_for_select([["All categories", ""]] + Expense::CATEGORIES.map { |c| [c.tr("_", " ").titleize, c] }, params[:category]), class: "form-control", style: "max-width: 190px;", "aria-label": "Filter by category" %>
-  <%= select_tag :status, options_for_select([["All statuses", ""]] + Expense::STATUSES.map { |s| [s.capitalize, s] }, params[:status]), class: "form-control", style: "max-width: 160px;", "aria-label": "Filter by status" %>
-  <%= f.submit "Filter", class: "btn btn-secondary" %>
+  <%= select_tag :building_id, options_from_collection_for_select(@buildings, :id, :name, params[:building_id]), include_blank: t("expenses.index.all_buildings"), class: "form-control", style: "max-width: 200px;", "aria-label": t("common.building") %>
+  <%= select_tag :category, options_for_select([[t("expenses.index.all_categories"), ""]] + enum_options(:expense, :category, Expense::CATEGORIES), params[:category]), class: "form-control", style: "max-width: 190px;", "aria-label": t("common.category") %>
+  <%= select_tag :status, options_for_select([[t("expenses.index.all_statuses"), ""]] + enum_options(:expense, :status, Expense::STATUSES), params[:status]), class: "form-control", style: "max-width: 160px;", "aria-label": t("common.status") %>
+  <%= f.submit t("common.filter"), class: "btn btn-secondary" %>
   <% if params[:building_id].present? || params[:category].present? || params[:status].present? %>
-    <%= link_to "Clear", expenses_path, class: "btn btn-ghost" %>
+    <%= link_to t("common.clear"), expenses_path, class: "btn btn-ghost" %>
   <% end %>
 <% end %>
 
@@ -45,23 +45,23 @@
       <table class="table">
         <thead>
           <tr>
-            <th>Date</th>
-            <th>Description</th>
-            <th>Building / Category</th>
-            <th class="num">Amount</th>
-            <th>Status</th>
+            <th><%= t("common.date") %></th>
+            <th><%= t("common.description") %></th>
+            <th><%= t("expenses.index.building_category") %></th>
+            <th class="num"><%= t("common.amount") %></th>
+            <th><%= t("common.status") %></th>
             <th class="actions"></th>
           </tr>
         </thead>
         <tbody>
           <% @expenses.each do |expense| %>
             <tr>
-              <td class="nowrap text-muted"><%= expense.spent_on.strftime("%b %-d, %Y") %></td>
+              <td class="nowrap text-muted"><%= l(expense.spent_on, format: :short) %></td>
               <td>
                 <span class="list-title"><%= expense.description %></span>
                 <div class="list-meta">
                   <% if expense.vendor.present? %><span><%= expense.vendor %></span><% end %>
-                  <% if expense.invoice_number.present? %><span>Invoice <%= expense.invoice_number %></span><% end %>
+                  <% if expense.invoice_number.present? %><span><%= t("expenses.index.invoice", number: expense.invoice_number) %></span><% end %>
                 </div>
               </td>
               <td class="text-muted">
@@ -71,8 +71,8 @@
               <td class="num"><%= money(expense.amount) %></td>
               <td><%= status_badge expense %></td>
               <td class="actions">
-                <%= link_to "Edit", edit_expense_path(expense), class: "btn btn-ghost btn-sm" %>
-                <%= button_to "Delete", expense, method: :delete, class: "btn btn-ghost btn-sm", data: { turbo_confirm: "Delete this expense?" } %>
+                <%= link_to t("common.edit"), edit_expense_path(expense), class: "btn btn-ghost btn-sm" %>
+                <%= button_to t("common.delete"), expense, method: :delete, class: "btn btn-ghost btn-sm", data: { turbo_confirm: t("expenses.index.delete_confirm") } %>
               </td>
             </tr>
           <% end %>
@@ -80,6 +80,6 @@
       </table>
     </div>
   <% else %>
-    <%= render "shared/empty_state", icon_name: "receipt", title: "No expenses recorded", message: "Track vendor bills, utilities and repairs to understand your building's operating costs.", action_label: "Add expense", action_path: new_expense_path %>
+    <%= render "shared/empty_state", icon_name: "receipt", title: t("expenses.index.empty_title"), message: t("expenses.index.empty_message"), action_label: t("expenses.index.add"), action_path: new_expense_path %>
   <% end %>
 </div>

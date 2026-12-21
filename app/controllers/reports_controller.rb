@@ -59,7 +59,7 @@ class ReportsController < ApplicationController
           when "units" then export_units(building_id)
           when "maintenance" then export_maintenance(building_id)
           else
-            return redirect_to reports_path, alert: "Unknown report type."
+            return redirect_to reports_path, alert: t("flash.reports.unknown_type")
           end
 
     send_data csv, filename: "opencondo-#{type}-#{Date.current}.csv", type: "text/csv; charset=utf-8"
@@ -108,7 +108,7 @@ class ReportsController < ApplicationController
     5.downto(0).map do |ago|
       month = ago.months.ago
       key = month.strftime("%Y-%m")
-      { label: month.strftime("%b %Y"), key: key, income: income[key] || 0, expenses: spending[key] || 0 }
+      { label: I18n.l(month.to_date, format: :month_year), key: key, income: income[key] || 0, expenses: spending[key] || 0 }
     end
   end
 
@@ -138,7 +138,7 @@ class ReportsController < ApplicationController
 
   def export_payments(building_id)
     CSV.generate(headers: true) do |csv|
-      csv << ["ID", "Building", "Unit", "Billed to", "Type", "Description", "Amount", "Due date", "Status", "Paid at"]
+      csv << t("reports.csv.payments")
       scoped_payments(building_id).find_each do |payment|
         csv << [payment.id, payment.building&.name, payment.unit&.unit_number, payment.user&.name,
                 payment.payment_type_label, payment.description, payment.amount.to_f, payment.due_date,
@@ -149,7 +149,7 @@ class ReportsController < ApplicationController
 
   def export_expenses(building_id)
     CSV.generate(headers: true) do |csv|
-      csv << ["ID", "Building", "Category", "Vendor", "Description", "Amount", "Spent on", "Status", "Invoice", "Recorded by"]
+      csv << t("reports.csv.expenses")
       scoped_expenses(building_id).find_each do |expense|
         csv << [expense.id, expense.building&.name, expense.category_label, expense.vendor, expense.description,
                 expense.amount.to_f, expense.spent_on, expense.status_label, expense.invoice_number, expense.user&.name]
@@ -159,7 +159,7 @@ class ReportsController < ApplicationController
 
   def export_units(building_id)
     CSV.generate(headers: true) do |csv|
-      csv << ["ID", "Building", "Unit", "Type", "Bedrooms", "Bathrooms", "Area", "Status", "Current resident", "Owners"]
+      csv << t("reports.csv.units")
       scoped_units(building_id).find_each do |unit|
         csv << [unit.id, unit.building&.name, unit.unit_number, unit.unit_type_label, unit.bedrooms,
                 unit.bathrooms, unit.area.to_f, unit.status, unit.current_resident&.user&.name,
@@ -170,7 +170,7 @@ class ReportsController < ApplicationController
 
   def export_maintenance(building_id)
     CSV.generate(headers: true) do |csv|
-      csv << ["ID", "Building", "Unit", "Title", "Category", "Priority", "Status", "Reported by", "Assigned to", "Vendor", "Estimated cost", "Actual cost", "Created at", "Completed at"]
+      csv << t("reports.csv.maintenance")
       scoped_requests(building_id).find_each do |request|
         csv << [request.id, request.building&.name, request.unit&.unit_number, request.title, request.category_label,
                 request.priority, request.status_label, request.user&.name, request.assigned_to&.name,

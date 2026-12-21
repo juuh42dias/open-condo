@@ -1,5 +1,5 @@
-<%= page_title "Reservations", subtitle: staff_user? ? "All common area bookings" : "Your common area bookings" do %>
-  <%= link_to common_areas_path, class: "btn btn-secondary" do %><%= icon "calendar", size: 18 %> New booking<% end %>
+<%= page_title t("reservations.index.title"), subtitle: staff_user? ? t("reservations.index.subtitle_staff") : t("reservations.index.subtitle_resident") do %>
+  <%= link_to common_areas_path, class: "btn btn-secondary" do %><%= icon "calendar", size: 18 %> <%= t("reservations.index.new_booking") %><% end %>
 <% end %>
 
 <div class="card">
@@ -8,12 +8,12 @@
       <table class="table">
         <thead>
           <tr>
-            <th>Area</th>
-            <th>When</th>
-            <th>Booked by</th>
-            <th>Cost</th>
-            <th>Status</th>
-            <th class="actions">Actions</th>
+            <th><%= t("reservations.show.area") %></th>
+            <th><%= t("reservations.show.when") %></th>
+            <th><%= t("reservations.show.booked_by") %></th>
+            <th><%= t("reservations.index.cost") %></th>
+            <th><%= t("common.status") %></th>
+            <th class="actions"><%= t("common.actions") %></th>
           </tr>
         </thead>
         <tbody>
@@ -26,10 +26,10 @@
               <td><%= status_badge reservation %></td>
               <td class="actions">
                 <% if staff_user? && reservation.pending? %>
-                  <%= button_to "Confirm", confirm_reservation_path(reservation), method: :patch, class: "btn btn-success btn-sm" %>
+                  <%= button_to t("reservations.index.confirm"), confirm_reservation_path(reservation), method: :patch, class: "btn btn-success btn-sm" %>
                 <% end %>
                 <% if reservation.pending? || reservation.confirmed? %>
-                  <%= button_to "Cancel", cancel_reservation_path(reservation), method: :patch, class: "btn btn-ghost btn-sm", data: { turbo_confirm: "Cancel this reservation?" } %>
+                  <%= button_to t("reservations.index.cancel"), cancel_reservation_path(reservation), method: :patch, class: "btn btn-ghost btn-sm", data: { turbo_confirm: t("reservations.index.cancel_confirm") } %>
                 <% end %>
               </td>
             </tr>
@@ -38,6 +38,6 @@
       </table>
     </div>
   <% else %>
-    <%= render "shared/empty_state", icon_name: "calendar", title: "No reservations", message: "Book a common area such as the pool, gym or BBQ area.", action_label: "Browse common areas", action_path: common_areas_path %>
+    <%= render "shared/empty_state", icon_name: "calendar", title: t("reservations.index.empty_title"), message: t("reservations.index.empty_message"), action_label: t("reservations.index.browse"), action_path: common_areas_path %>
   <% end %>
 </div>

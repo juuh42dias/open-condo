@@ -20,7 +20,7 @@ class PackagesController < ApplicationController
     @package = Package.new(package_params)
 
     if @package.save
-      redirect_to @package, notice: "Package logged."
+      redirect_to @package, notice: t("flash.packages.logged")
     else
       @units = Unit.ordered.includes(:building)
       render :new, status: :unprocessable_entity
@@ -29,31 +29,32 @@ class PackagesController < ApplicationController
 
   def notify_pickup
     @package.notify!
-    package_recipients.each do |recipient|
-      Notification.notify(
-        user: recipient,
-        title: "Package ready for pickup",
-        body: "#{@package.carrier.presence || 'Parcel'} for #{@package.recipient_name} · Unit #{@package.unit.unit_number}",
-        link: package_path(@package),
-        category: "package"
-      )
-    end
-    redirect_to @package, notice: "Resident notified.", status: :see_other
+    Notification.notify_many_localized(
+      package_recipients,
+      title_key: "notifications.packages.ready_title",
+      body_key: "notifications.packages.ready_body",
+      carrier: @package.carrier.presence || I18n.t("common.parcel"),
+      recipient: @package.recipient_name,
+      unit: @package.unit.unit_number,
+      link: package_path(@package),
+      category: "package"
+    )
+    redirect_to @package, notice: t("flash.packages.notified"), status: :see_other
   end
 
   def mark_picked_up
     @package.mark_picked_up!
-    redirect_to @package, notice: "Package marked as picked up.", status: :see_other
+    redirect_to @package, notice: t("flash.packages.picked_up"), status: :see_other
   end
 
   def mark_returned
     @package.mark_returned!
-    redirect_to @package, notice: "Package marked as returned.", status: :see_other
+    redirect_to @package, notice: t("flash.packages.returned"), status: :see_other
   end
 
   def destroy
     @package.destroy
-    redirect_to packages_path, notice: "Package removed.", status: :see_other
+    redirect_to packages_path, notice: t("flash.packages.removed"), status: :see_other
   end
 
   private
@@ -65,7 +66,7 @@ class PackagesController < ApplicationController
   def authorize_package_access!
     return if staff_user? || current_user.units.exists?(id: @package.unit_id)
 
-    redirect_to root_path, alert: "You are not authorized to view this package."
+    redirect_to root_path, alert: t("flash.packages.unauthorized_view")
   end
 
   def package_params

@@ -13,6 +13,6 @@ class Resident < ApplicationRecord
   def move_out_date_after_move_in_date
     return unless move_in_date && move_out_date
 
-    errors.add(:move_out_date, "must be after move in date") if move_out_date <= move_in_date
+    errors.add(:move_out_date, :after_move_in_date) if move_out_date <= move_in_date
   end
 end

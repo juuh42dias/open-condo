@@ -48,14 +48,16 @@ class EventsController < ApplicationController
     @event = current_user.events.new(event_params)
 
     if @event.save
-      Notification.notify_many(
+      Notification.notify_many_localized(
         User.residents_and_owners_of_building(@event.building_id),
-        title: "New event: #{@event.title}",
-        body: @event.when_label,
+        title_key: "notifications.events.new_title",
+        body_key: "notifications.events.new_body",
+        title: @event.title,
+        when: @event.when_label,
         link: event_path(@event),
         category: "event"
       )
-      redirect_to @event, notice: "Event published."
+      redirect_to @event, notice: t("flash.events.published")
     else
       @buildings = Building.ordered
       render :new, status: :unprocessable_entity
@@ -68,7 +70,7 @@ class EventsController < ApplicationController
 
   def update
     if @event.update(event_params)
-      redirect_to @event, notice: "Event updated."
+      redirect_to @event, notice: t("flash.events.updated")
     else
       @buildings = Building.ordered
       render :edit, status: :unprocessable_entity
@@ -77,14 +79,14 @@ class EventsController < ApplicationController
 
   def destroy
     @event.destroy
-    redirect_to events_path, notice: "Event deleted.", status: :see_other
+    redirect_to events_path, notice: t("flash.events.deleted"), status: :see_other
   end
 
   def rsvp
     status = params[:status].to_s
 
     unless EventRsvp::STATUSES.include?(status)
-      return redirect_to @event, alert: "Choose a valid RSVP option."
+      return redirect_to @event, alert: t("flash.events.invalid_rsvp")
     end
 
     rsvp = @event.rsvp_for(current_user)
@@ -95,7 +97,7 @@ class EventsController < ApplicationController
     end
 
     notify_organizer(rsvp)
-    redirect_to @event, notice: "Your RSVP has been saved.", status: :see_other
+    redirect_to @event, notice: t("flash.events.rsvp_saved"), status: :see_other
   rescue ActiveRecord::RecordInvalid => e
     redirect_to @event, alert: e.record.errors.full_messages.to_sentence
   end
@@ -115,7 +117,7 @@ class EventsController < ApplicationController
   def authorize_event_access!
     return if staff_user? || current_user.units.exists?(building_id: @event.building_id)
 
-    redirect_to events_path, alert: "You are not authorized to view this event."
+    redirect_to events_path, alert: t("flash.events.unauthorized_view")
   end
 
   def event_params
@@ -125,10 +127,14 @@ class EventsController < ApplicationController
   def notify_organizer(rsvp)
     return if @event.user == current_user || current_user.staff?
 
-    Notification.notify(
+    Notification.notify_localized(
       user: @event.user,
-      title: "#{current_user.name} RSVP'd #{rsvp.status_label} to #{@event.title}",
-      body: @event.when_label,
+      title_key: "notifications.events.rsvp_title",
+      body_key: "notifications.events.new_body",
+      name: current_user.name,
+      status: I18n.t("enums.event_rsvp.status.#{rsvp.status}"),
+      title: @event.title,
+      when: @event.when_label,
       link: event_path(@event),
       category: "event"
     )

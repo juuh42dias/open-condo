@@ -1,7 +1,7 @@
-<% content_for :title, "Sign in" %>
+<% content_for :title, t("auth.sessions.title") %>
 <div class="auth-card">
-  <h1>Welcome back</h1>
-  <p class="auth-sub">Sign in to manage your community.</p>
+  <h1><%= t("auth.sessions.heading") %></h1>
+  <p class="auth-sub"><%= t("auth.sessions.subtitle") %></p>
 
   <%= form_with model: resource, scope: resource_name, url: session_path(resource_name), class: "form" do |f| %>
     <div class="form-group">
@@ -16,12 +16,12 @@
 
     <% if devise_mapping.rememberable? %>
       <label class="checkbox-row">
-        <%= f.check_box :remember_me %> Remember me on this device
+        <%= f.check_box :remember_me %> <%= t("auth.sessions.remember_me") %>
       </label>
     <% end %>
 
     <div class="form-actions">
-      <%= f.submit "Sign in", class: "btn btn-primary btn-block" %>
+      <%= f.submit t("auth.sessions.submit"), class: "btn btn-primary btn-block" %>
     </div>
   <% end %>
 

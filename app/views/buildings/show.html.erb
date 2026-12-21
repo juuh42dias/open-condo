@@ -1,8 +1,8 @@
 <%= page_title @building.name, subtitle: @building.address do %>
   <% if staff_user? %>
-    <%= link_to new_building_unit_path(@building), class: "btn btn-secondary" do %><%= icon "plus", size: 18 %> Unit<% end %>
-    <%= link_to new_building_common_area_path(@building), class: "btn btn-secondary" do %><%= icon "plus", size: 18 %> Common area<% end %>
-    <%= link_to "Edit", edit_building_path(@building), class: "btn btn-ghost" %>
+    <%= link_to new_building_unit_path(@building), class: "btn btn-secondary" do %><%= icon "plus", size: 18 %> <%= t("units.new.short") %><% end %>
+    <%= link_to new_building_common_area_path(@building), class: "btn btn-secondary" do %><%= icon "plus", size: 18 %> <%= t("common_areas.new.title") %><% end %>
+    <%= link_to t("common.edit"), edit_building_path(@building), class: "btn btn-ghost" %>
   <% end %>
 <% end %>
 
@@ -11,22 +11,22 @@
     <span class="stat-icon"><%= icon "home" %></span>
     <div class="stat-body">
       <div class="stat-value"><%= @building.unit_count %></div>
-      <div class="stat-label">Units</div>
+      <div class="stat-label"><%= t("common.units") %></div>
     </div>
   </div>
   <div class="stat-card">
     <span class="stat-icon teal"><%= icon "user" %></span>
     <div class="stat-body">
       <div class="stat-value"><%= @building.occupied_units.count %></div>
-      <div class="stat-label">Occupied</div>
-      <div class="stat-hint"><%= @building.occupancy_rate %>% occupancy</div>
+      <div class="stat-label"><%= t("buildings.index.occupied") %></div>
+      <div class="stat-hint"><%= t("buildings.show.occupancy_rate", rate: @building.occupancy_rate) %></div>
     </div>
   </div>
   <div class="stat-card">
     <span class="stat-icon yellow"><%= icon "pin" %></span>
     <div class="stat-body">
       <div class="stat-value"><%= @building.common_areas.count %></div>
-      <div class="stat-label">Common areas</div>
+      <div class="stat-label"><%= t("common_areas.index.title") %></div>
     </div>
   </div>
 </div>
@@ -39,19 +39,19 @@
 
 <div class="card">
   <div class="card-header">
-    <h2>Units</h2>
+    <h2><%= t("common.units") %></h2>
   </div>
   <% if @units.any? %>
     <div class="table-wrap">
       <table class="table">
         <thead>
           <tr>
-            <th>Unit</th>
-            <th>Type</th>
-            <th>Details</th>
-            <th>Status</th>
-            <th>Resident</th>
-            <% if staff_user? %><th class="actions">Actions</th><% end %>
+            <th><%= t("common.unit") %></th>
+            <th><%= t("common.type") %></th>
+            <th><%= t("common.details") %></th>
+            <th><%= t("common.status") %></th>
+            <th><%= t("buildings.show.resident") %></th>
+            <% if staff_user? %><th class="actions"><%= t("common.actions") %></th><% end %>
           </tr>
         </thead>
         <tbody>
@@ -64,7 +64,7 @@
               <td><%= unit.current_resident&.user&.name || "—" %></td>
               <% if staff_user? %>
                 <td class="actions">
-                  <%= link_to "Edit", edit_building_unit_path(@building, unit), class: "btn btn-ghost btn-sm" %>
+                  <%= link_to t("common.edit"), edit_building_unit_path(@building, unit), class: "btn btn-ghost btn-sm" %>
                 </td>
               <% end %>
             </tr>
@@ -73,14 +73,14 @@
       </table>
     </div>
   <% else %>
-    <%= render "shared/empty_state", icon_name: "home", title: "No units yet", message: "Add units to this building to start assigning residents.", action_label: (staff_user? ? "Add unit" : nil), action_path: (staff_user? ? new_building_unit_path(@building) : nil) %>
+    <%= render "shared/empty_state", icon_name: "home", title: t("units.index.empty_title"), message: t("units.index.empty_message"), action_label: (staff_user? ? t("units.index.add") : nil), action_path: (staff_user? ? new_building_unit_path(@building) : nil) %>
   <% end %>
 </div>
 
 <div class="card">
   <div class="card-header">
-    <h2>Common areas</h2>
-    <%= link_to "Browse all", common_areas_path, class: "card-link" %>
+    <h2><%= t("common_areas.index.title") %></h2>
+    <%= link_to t("buildings.show.browse_all"), common_areas_path, class: "card-link" %>
   </div>
   <% if @common_areas.any? %>
     <div class="list">
@@ -88,29 +88,29 @@
         <%= link_to area, class: "list-item" do %>
           <div class="list-main">
             <div class="list-title"><%= area.name %></div>
-            <div class="list-meta"><span>Capacity <%= area.capacity %></span><span><%= area.rate_label %></span></div>
+            <div class="list-meta"><span><%= t("common_areas.show.capacity_people", count: area.capacity) %></span><span><%= area.rate_label %></span></div>
           </div>
           <div class="list-trailing"><%= icon "chevron", size: 18, extra_class: "text-muted" %></div>
         <% end %>
       <% end %>
     </div>
   <% else %>
-    <%= render "shared/empty_state", icon_name: "pin", title: "No common areas", message: "Add shared spaces like a pool, gym or BBQ area.", action_label: (staff_user? ? "Add area" : nil), action_path: (staff_user? ? new_building_common_area_path(@building) : nil) %>
+    <%= render "shared/empty_state", icon_name: "pin", title: t("common_areas.index.empty_title"), message: t("common_areas.index.empty_message_long"), action_label: (staff_user? ? t("common_areas.index.add") : nil), action_path: (staff_user? ? new_building_common_area_path(@building) : nil) %>
   <% end %>
 </div>
 
 <% if @notices.any? %>
   <div class="card">
     <div class="card-header">
-      <h2>Latest notices</h2>
-      <%= link_to "All notices", notices_path, class: "card-link" %>
+      <h2><%= t("buildings.show.latest_notices") %></h2>
+      <%= link_to t("notices.index.all"), notices_path, class: "card-link" %>
     </div>
     <div class="list">
       <% @notices.each do |notice| %>
         <%= link_to notice, class: "list-item" do %>
           <div class="list-main">
             <div class="list-title"><%= notice.title %></div>
-            <div class="list-meta"><span><%= notice.published_at.strftime("%b %-d, %Y") %></span></div>
+            <div class="list-meta"><span><%= l(notice.published_at, format: :short) %></span></div>
           </div>
           <div class="list-trailing"><%= status_badge notice %></div>
         <% end %>

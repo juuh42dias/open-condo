@@ -8,7 +8,7 @@
     </div>
     <div class="form-group">
       <%= f.label :role, class: "form-label" %>
-      <%= f.select :role, User.roles.map { |r| [r.capitalize, r] }, {}, class: "form-control", data: { role_target: "select", action: "role#change" } %>
+      <%= f.select :role, enum_options(:user, :role, User.roles), {}, class: "form-control", data: { role_target: "select", action: "role#change" } %>
     </div>
   </div>
 
@@ -25,39 +25,47 @@
 
   <div class="form-row">
     <div class="form-group">
+      <%= f.label :locale, class: "form-label" %>
+      <%= f.select :locale, User::LOCALES.map { |locale| [locale_name(locale), locale] }, {}, class: "form-control" %>
+      <span class="form-hint"><%= t("users.form.locale_hint") %></span>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
       <%= f.label :password, class: "form-label" %>
       <%= f.password_field :password, class: "form-control", autocomplete: "new-password", required: user.new_record? %>
-      <span class="form-hint"><%= user.new_record? ? "Minimum 6 characters." : "Leave blank to keep the current password." %></span>
+      <span class="form-hint"><%= user.new_record? ? t("users.form.password_hint_new") : t("users.form.password_hint_edit") %></span>
     </div>
     <div class="form-group">
-      <%= f.label :password_confirmation, "Confirm password", class: "form-label" %>
+      <%= f.label :password_confirmation, class: "form-label" %>
       <%= f.password_field :password_confirmation, class: "form-control", autocomplete: "new-password" %>
     </div>
   </div>
 
   <div class="card" data-role-target="assignment" style="box-shadow: none; background: var(--slate-50);">
-    <div class="card-header"><h3>Unit assignment</h3></div>
+    <div class="card-header"><h3><%= t("users.form.unit_assignment") %></h3></div>
 
     <div class="form-group">
-      <%= label_tag "user_unit_id", "Assign to unit", class: "form-label" %>
-      <%= select_tag "user[unit_id]", options_from_collection_for_select(units, :id, :label, selected_unit_id), include_blank: "None", class: "form-control" %>
-      <span class="form-hint" data-role-target="residentHint">Residents are linked to the unit they live in.</span>
-      <span class="form-hint" data-role-target="ownerHint">Owners gain access to the units they own.</span>
+      <%= label_tag "user_unit_id", t("users.form.assign_to_unit"), class: "form-label" %>
+      <%= select_tag "user[unit_id]", options_from_collection_for_select(units, :id, :label, selected_unit_id), include_blank: t("common.none"), class: "form-control" %>
+      <span class="form-hint" data-role-target="residentHint"><%= t("users.form.resident_hint") %></span>
+      <span class="form-hint" data-role-target="ownerHint"><%= t("users.form.owner_hint") %></span>
     </div>
 
     <div class="form-group" data-role-target="resident">
-      <%= label_tag "user_move_in_date", "Move-in date", class: "form-label" %>
+      <%= label_tag "user_move_in_date", t("users.form.move_in_date"), class: "form-label" %>
       <%= date_field_tag "user[move_in_date]", user.resident&.move_in_date || Date.current, class: "form-control" %>
     </div>
 
     <div class="form-group" data-role-target="owner">
-      <%= label_tag "user_ownership_percentage", "Ownership percentage", class: "form-label" %>
+      <%= label_tag "user_ownership_percentage", t("users.form.ownership_percentage"), class: "form-label" %>
       <%= number_field_tag "user[ownership_percentage]", user.owner&.ownerships&.first&.ownership_percentage || 100, class: "form-control", step: "0.01", min: 0, max: 100 %>
     </div>
   </div>
 
   <div class="form-actions">
     <%= f.submit submit_label, class: "btn btn-primary" %>
-    <%= link_to "Cancel", (user.persisted? ? user : users_path), class: "btn btn-ghost" %>
+    <%= link_to t("common.cancel"), (user.persisted? ? user : users_path), class: "btn btn-ghost" %>
   </div>
 <% end %>

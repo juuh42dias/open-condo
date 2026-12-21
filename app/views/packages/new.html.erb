@@ -1,5 +1,5 @@
-<%= page_title "Log package", subtitle: "Register a parcel received at the front desk" %>
+<%= page_title t("packages.new.title"), subtitle: t("packages.new.subtitle") %>
 
 <div class="card">
-  <%= render "form", package: @package, units: @units, submit_label: "Log package" %>
+  <%= render "form", package: @package, units: @units, submit_label: t("packages.new.submit") %>
 </div>

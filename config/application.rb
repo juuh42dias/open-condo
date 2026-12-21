@@ -14,6 +14,12 @@ module OpenCondo
     # Autoload lib/ (excluding non-Ruby asset/task directories).
     config.autoload_lib(ignore: %w[assets tasks])
 
+    # Supported locales: English (US) default, Brazilian Portuguese and Spanish.
+    # Built-in Rails translations (dates, validations, pluralization) fall back to :en.
+    config.i18n.available_locales = [:"en-US", :"pt-BR", :es]
+    config.i18n.default_locale = :"en-US"
+    config.i18n.fallbacks = [:en]
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files

@@ -5,13 +5,13 @@ class EventRsvp < ApplicationRecord
   belongs_to :user
 
   validates :status, presence: true, inclusion: { in: STATUSES }
-  validates :user_id, uniqueness: { scope: :event_id, message: "has already responded to this event" }
+  validates :user_id, uniqueness: { scope: :event_id, message: :already_responded }
   validate :capacity_not_exceeded, if: -> { status == "going" }
 
   scope :going, -> { where(status: "going") }
 
   def status_label
-    status == "not_going" ? "Can't go" : status.capitalize
+    I18n.t("enums.event_rsvp.status.#{status}", default: status.to_s.humanize)
   end
 
   private
@@ -20,6 +20,6 @@ class EventRsvp < ApplicationRecord
     return unless event&.full?
     return if persisted? && status_was == "going"
 
-    errors.add(:base, "This event is at capacity.")
+    errors.add(:base, :event_at_capacity)
   end
 end

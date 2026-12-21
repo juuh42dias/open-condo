@@ -1,18 +1,18 @@
-<%= page_title "Documents", subtitle: "Bylaws, meeting minutes, forms and building resources" do %>
+<%= page_title t("documents.index.title"), subtitle: t("documents.index.subtitle") do %>
   <% if staff_user? %>
-    <%= link_to new_document_path, class: "btn btn-primary" do %><%= icon "plus", size: 18 %> Add document<% end %>
+    <%= link_to new_document_path, class: "btn btn-primary" do %><%= icon "plus", size: 18 %> <%= t("documents.index.add") %><% end %>
   <% end %>
 <% end %>
 
 <%= form_with url: documents_path, method: :get, class: "filters" do |f| %>
   <div class="search-form">
-    <%= text_field_tag :q, params[:q], class: "form-control", placeholder: "Search documents…", "aria-label": "Search documents" %>
+    <%= text_field_tag :q, params[:q], class: "form-control", placeholder: t("documents.index.search_placeholder"), "aria-label": t("documents.index.search_placeholder") %>
   </div>
-  <%= select_tag :category, options_for_select([["All categories", ""]] + Document::CATEGORIES.map { |c| [c.tr("_", " ").titleize, c] }, params[:category]), class: "form-control", style: "max-width: 190px;", "aria-label": "Filter by category" %>
-  <%= select_tag :building_id, options_from_collection_for_select(Building.ordered, :id, :name, params[:building_id]), include_blank: "All buildings", class: "form-control", style: "max-width: 200px;", "aria-label": "Filter by building" %>
-  <%= f.submit "Filter", class: "btn btn-secondary" %>
+  <%= select_tag :category, options_for_select([[t("common.all"), ""]] + enum_options(:document, :category, Document::CATEGORIES), params[:category]), class: "form-control", style: "max-width: 190px;", "aria-label": t("common.category") %>
+  <%= select_tag :building_id, options_from_collection_for_select(Building.ordered, :id, :name, params[:building_id]), include_blank: t("documents.index.all_buildings"), class: "form-control", style: "max-width: 200px;", "aria-label": t("common.building") %>
+  <%= f.submit t("common.filter"), class: "btn btn-secondary" %>
   <% if params[:q].present? || params[:category].present? || params[:building_id].present? %>
-    <%= link_to "Clear", documents_path, class: "btn btn-ghost" %>
+    <%= link_to t("common.clear"), documents_path, class: "btn btn-ghost" %>
   <% end %>
 <% end %>
 
@@ -30,18 +30,18 @@
           </div>
           <%= badge document.file_kind, :gray %>
         </div>
-        <p class="text-muted" style="font-size: 0.86rem;"><%= truncate(document.description.to_s, length: 130).presence || "No description." %></p>
+        <p class="text-muted" style="font-size: 0.86rem;"><%= truncate(document.description.to_s, length: 130).presence || t("documents.show.no_description") %></p>
         <div class="kv-inline">
-          <span><%= icon "building", size: 14 %> <%= document.building&.name || "All buildings" %></span>
-          <span><%= icon "clock", size: 14 %> <%= document.published_at.strftime("%b %-d, %Y") %></span>
-          <% unless document.published? %><span class="badge badge-yellow">Scheduled</span><% end %>
+          <span><%= icon "building", size: 14 %> <%= document.building&.name || t("documents.show.all_buildings") %></span>
+          <span><%= icon "clock", size: 14 %> <%= l(document.published_at, format: :short) %></span>
+          <% unless document.published? %><span class="badge badge-yellow"><%= t("documents.show.scheduled") %></span><% end %>
         </div>
         <div class="btn-row" style="margin-top: 14px;">
-          <%= link_to "View", document, class: "btn btn-secondary btn-sm" %>
+          <%= link_to t("common.view"), document, class: "btn btn-secondary btn-sm" %>
           <% if document.file.attached? %>
-            <%= link_to "Download", rails_blob_path(document.file, disposition: "attachment"), class: "btn btn-ghost btn-sm", data: { turbo: false } %>
+            <%= link_to t("documents.index.download"), rails_blob_path(document.file, disposition: "attachment"), class: "btn btn-ghost btn-sm", data: { turbo: false } %>
           <% elsif document.external_url.present? %>
-            <%= link_to "Open link", document.external_url, class: "btn btn-ghost btn-sm", target: "_blank", rel: "noopener noreferrer" %>
+            <%= link_to t("documents.index.open_link"), document.external_url, class: "btn btn-ghost btn-sm", target: "_blank", rel: "noopener noreferrer" %>
           <% end %>
         </div>
       </div>
@@ -49,6 +49,6 @@
   </div>
 <% else %>
   <div class="card">
-    <%= render "shared/empty_state", icon_name: "file", title: "No documents found", message: "Bylaws, meeting minutes, forms and financial reports shared by management will appear here.", action_label: (staff_user? ? "Add document" : nil), action_path: (staff_user? ? new_document_path : nil) %>
+    <%= render "shared/empty_state", icon_name: "file", title: t("documents.index.empty_title"), message: t("documents.index.empty_message"), action_label: (staff_user? ? t("documents.index.add") : nil), action_path: (staff_user? ? new_document_path : nil) %>
   </div>
 <% end %>

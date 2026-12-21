@@ -31,12 +31,12 @@ class BoardPostsController < ApplicationController
 
     unless available_buildings.exists?(id: @post.building_id)
       @buildings = available_buildings
-      @post.errors.add(:building, "is not available to you")
+      @post.errors.add(:building, :not_available)
       return render :new, status: :unprocessable_entity
     end
 
     if @post.save
-      redirect_to @post, notice: "Post published to the community board."
+      redirect_to @post, notice: t("flash.board_posts.published")
     else
       @buildings = available_buildings
       render :new, status: :unprocessable_entity
@@ -51,12 +51,12 @@ class BoardPostsController < ApplicationController
     @buildings = available_buildings
 
     unless available_buildings.exists?(id: post_params[:building_id])
-      @post.errors.add(:building, "is not available to you")
+      @post.errors.add(:building, :not_available)
       return render :edit, status: :unprocessable_entity
     end
 
     if @post.update(post_params)
-      redirect_to @post, notice: "Post updated."
+      redirect_to @post, notice: t("flash.board_posts.updated")
     else
       render :edit, status: :unprocessable_entity
     end
@@ -64,12 +64,12 @@ class BoardPostsController < ApplicationController
 
   def destroy
     @post.destroy
-    redirect_to board_posts_path, notice: "Post deleted.", status: :see_other
+    redirect_to board_posts_path, notice: t("flash.board_posts.deleted"), status: :see_other
   end
 
   def toggle_pin
     @post.update!(pinned: !@post.pinned?)
-    redirect_to @post, notice: @post.pinned? ? "Post pinned." : "Post unpinned.", status: :see_other
+    redirect_to @post, notice: @post.pinned? ? t("flash.board_posts.pinned") : t("flash.board_posts.unpinned"), status: :see_other
   end
 
   private
@@ -93,13 +93,13 @@ class BoardPostsController < ApplicationController
   def authorize_post_access!
     return if staff_user? || current_user.units.exists?(building_id: @post.building_id)
 
-    redirect_to board_posts_path, alert: "You are not authorized to view this post."
+    redirect_to board_posts_path, alert: t("flash.board_posts.unauthorized_view")
   end
 
   def authorize_post_management!
     return if @post.editable_by?(current_user)
 
-    redirect_to @post, alert: "You can only edit or delete your own posts."
+    redirect_to @post, alert: t("flash.board_posts.unauthorized_manage")
   end
 
   def post_params

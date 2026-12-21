@@ -3,10 +3,10 @@
   <div class="comment-main">
     <div class="comment-header">
       <strong><%= comment.user.name %></strong>
-      <% if comment.user.staff? %><span class="badge badge-purple">Staff</span><% end %>
-      <span><%= time_ago_in_words(comment.created_at) %> ago</span>
+      <% if comment.user.staff? %><span class="badge badge-purple"><%= t("common.staff") %></span><% end %>
+      <span><%= time_ago_label(comment.created_at) %></span>
       <% if comment.deletable_by?(current_user) %>
-        <%= button_to "Delete", board_post_board_comment_path(comment.board_post, comment), method: :delete, class: "btn btn-ghost btn-sm", form: { style: "margin-left: auto;" }, data: { turbo_confirm: "Delete this comment?" } %>
+        <%= button_to t("common.delete"), board_post_board_comment_path(comment.board_post, comment), method: :delete, class: "btn btn-ghost btn-sm", form: { style: "margin-left: auto;" }, data: { turbo_confirm: t("board_posts.comment.delete_confirm") } %>
       <% end %>
     </div>
     <div class="comment-body detail-text"><%= comment.body %></div>

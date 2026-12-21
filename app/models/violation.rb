@@ -41,10 +41,16 @@ class Violation < ApplicationRecord
   # Convert the violation into a fine (Payment) billed to the unit.
   # Mirrors Condo Control / Buildium violation-to-fine workflows.
   def convert_to_fine!
-    raise ActiveRecord::RecordInvalid, self unless fine_amount.to_d.positive?
+    unless fine_amount.to_d.positive?
+      errors.add(:fine_amount, :must_be_positive)
+      raise ActiveRecord::RecordInvalid, self
+    end
 
     payer = unit.current_resident&.user || unit.owners.first&.user
-    raise ActiveRecord::RecordInvalid, self, "Unit has no resident or owner to fine" if payer.nil?
+    if payer.nil?
+      errors.add(:base, :no_payer_to_fine)
+      raise ActiveRecord::RecordInvalid, self
+    end
 
     Payment.transaction do
       payment = Payment.create!(
@@ -54,7 +60,7 @@ class Violation < ApplicationRecord
         payment_type: "other",
         due_date: 15.days.from_now.to_date,
         status: "pending",
-        description: "Violation fine: #{title}"
+        description: I18n.t("payments.violation_fine_description", title: title)
       )
       update!(status: "fined", resolved_at: Time.current)
       payment
@@ -62,14 +68,14 @@ class Violation < ApplicationRecord
   end
 
   def status_label
-    status.to_s.titleize
+    I18n.t("enums.violation.status.#{status}", default: status.to_s.titleize)
   end
 
   def severity_label
-    severity.to_s.capitalize
+    I18n.t("helpers.priority.#{severity}", default: severity.to_s.capitalize)
   end
 
   def violation_type_label
-    violation_type.to_s.tr("_", " ").titleize
+    I18n.t("enums.violation.violation_type.#{violation_type}", default: violation_type.to_s.tr("_", " ").titleize)
   end
 end

@@ -23,14 +23,16 @@ class ReservationsController < ApplicationController
     @reservation.status = "pending"
 
     if @reservation.save
-      Notification.notify_many(
+      Notification.notify_many_localized(
         User.staff.where.not(id: current_user.id),
-        title: "New reservation request",
-        body: "#{@reservation.common_area.name} · #{@reservation.time_range_label}",
+        title_key: "notifications.reservations.new_request_title",
+        body_key: "notifications.reservations.new_request_body",
+        area: @reservation.common_area.name,
+        when: @reservation.time_range_label,
         link: reservation_path(@reservation),
         category: "reservation"
       )
-      redirect_to @reservation, notice: "Reservation requested. You will be notified once it is confirmed."
+      redirect_to @reservation, notice: t("flash.reservations.requested")
     else
       render :new, status: :unprocessable_entity
     end
@@ -38,19 +40,19 @@ class ReservationsController < ApplicationController
 
   def confirm
     @reservation.confirm!
-    notify_booker("Reservation confirmed", "#{@reservation.common_area.name} · #{@reservation.time_range_label}")
-    redirect_to @reservation, notice: "Reservation confirmed.", status: :see_other
+    notify_booker("confirmed_title", "confirmed_body")
+    redirect_to @reservation, notice: t("flash.reservations.confirmed"), status: :see_other
   end
 
   def cancel
     @reservation.cancel!
-    notify_booker("Reservation cancelled", "#{@reservation.common_area.name} · #{@reservation.time_range_label}")
-    redirect_to @reservation, notice: "Reservation cancelled.", status: :see_other
+    notify_booker("cancelled_title", "cancelled_body")
+    redirect_to @reservation, notice: t("flash.reservations.cancelled"), status: :see_other
   end
 
   def destroy
     @reservation.destroy
-    redirect_to reservations_path, notice: "Reservation removed.", status: :see_other
+    redirect_to reservations_path, notice: t("flash.reservations.removed"), status: :see_other
   end
 
   private
@@ -66,26 +68,28 @@ class ReservationsController < ApplicationController
   def authorize_staff!
     return if staff_user?
 
-    redirect_to root_path, alert: "You are not authorized to perform this action."
+    redirect_to root_path, alert: t("flash.unauthorized")
   end
 
   def authorize_reservation_access!
     return if staff_user? || @reservation.user == current_user
 
-    redirect_to root_path, alert: "You are not authorized to view this reservation."
+    redirect_to root_path, alert: t("flash.reservations.unauthorized_view")
   end
 
   def reservation_params
     params.require(:reservation).permit(:start_time, :end_time)
   end
 
-  def notify_booker(title, body)
+  def notify_booker(title_suffix, body_suffix)
     return if @reservation.user == current_user
 
-    Notification.notify(
+    Notification.notify_localized(
       user: @reservation.user,
-      title: title,
-      body: body,
+      title_key: "notifications.reservations.#{title_suffix}",
+      body_key: "notifications.reservations.#{body_suffix}",
+      area: @reservation.common_area.name,
+      when: @reservation.time_range_label,
       link: reservation_path(@reservation),
       category: "reservation"
     )

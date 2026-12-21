@@ -1,14 +1,14 @@
-<%= page_title "Users", subtitle: "#{@users.count} #{"account".pluralize(@users.count)}" do %>
-  <%= link_to new_user_path, class: "btn btn-primary" do %><%= icon "plus", size: 18 %> Add user<% end %>
+<%= page_title t("users.index.title"), subtitle: t("users.index.subtitle", count: @users.count) do %>
+  <%= link_to new_user_path, class: "btn btn-primary" do %><%= icon "plus", size: 18 %> <%= t("users.index.add") %><% end %>
 <% end %>
 
 <div class="card">
   <div class="card-header">
-    <h2>All users</h2>
+    <h2><%= t("users.index.all") %></h2>
     <div class="btn-row">
-      <%= link_to "All", users_path, class: "btn btn-sm #{params[:role].blank? ? 'btn-primary' : 'btn-secondary'}" %>
+      <%= link_to t("common.all"), users_path, class: "btn btn-sm #{params[:role].blank? ? 'btn-primary' : 'btn-secondary'}" %>
       <% User.roles.each do |role| %>
-        <%= link_to role.capitalize, users_path(role: role), class: "btn btn-sm #{params[:role] == role ? 'btn-primary' : 'btn-secondary'}" %>
+        <%= link_to enum_label(:user, :role, role), users_path(role: role), class: "btn btn-sm #{params[:role] == role ? 'btn-primary' : 'btn-secondary'}" %>
       <% end %>
     </div>
   </div>
@@ -18,10 +18,10 @@
       <table class="table">
         <thead>
           <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Role</th>
-            <th>Unit</th>
+            <th><%= t("common.name") %></th>
+            <th><%= t("common.email") %></th>
+            <th><%= t("common.role") %></th>
+            <th><%= t("common.unit") %></th>
             <th class="actions"></th>
           </tr>
         </thead>
@@ -30,13 +30,13 @@
             <tr>
               <td>
                 <%= link_to user.name, user, class: "list-title" %>
-                <div class="list-meta"><span><%= user.phone.presence || "No phone" %></span></div>
+                <div class="list-meta"><span><%= user.phone.presence || t("users.index.no_phone") %></span></div>
               </td>
               <td class="text-muted"><%= user.email %></td>
               <td><%= badge(user.role_label, user.admin? ? :purple : :blue) %></td>
               <td class="text-muted"><%= user.resident&.unit&.unit_number || user.owner&.units&.first&.unit_number || "—" %></td>
               <td class="actions">
-                <%= link_to "Edit", edit_user_path(user), class: "btn btn-ghost btn-sm" %>
+                <%= link_to t("common.edit"), edit_user_path(user), class: "btn btn-ghost btn-sm" %>
               </td>
             </tr>
           <% end %>
@@ -44,6 +44,6 @@
       </table>
     </div>
   <% else %>
-    <%= render "shared/empty_state", icon_name: "users", title: "No users found", message: "Try a different filter or add a new user.", action_label: "Add user", action_path: new_user_path %>
+    <%= render "shared/empty_state", icon_name: "users", title: t("users.index.empty_title"), message: t("users.index.empty_message"), action_label: t("users.index.add"), action_path: new_user_path %>
   <% end %>
 </div>

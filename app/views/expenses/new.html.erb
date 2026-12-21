@@ -1,5 +1,5 @@
-<%= page_title "Add expense", subtitle: "Record a bill or operating cost" %>
+<%= page_title t("expenses.new.title"), subtitle: t("expenses.new.subtitle") %>
 
 <div class="card">
-  <%= render "form", expense: @expense, buildings: @buildings, submit_label: "Record expense" %>
+  <%= render "form", expense: @expense, buildings: @buildings, submit_label: t("expenses.new.submit") %>
 </div>

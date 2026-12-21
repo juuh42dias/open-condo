@@ -32,14 +32,14 @@ class Unit < ApplicationRecord
   end
 
   def label
-    "#{building&.name} · Unit #{unit_number}"
+    I18n.t("units.label", building: building&.name, number: unit_number)
   end
 
   def unit_type_label
-    unit_type.to_s.titleize
+    I18n.t("enums.unit.unit_type.#{unit_type}", default: unit_type.to_s.titleize)
   end
 
   def details
-    "#{bedrooms} bd · #{bathrooms} ba · #{area} m²"
+    I18n.t("units.details", bedrooms: bedrooms, bathrooms: bathrooms, area: area)
   end
 end

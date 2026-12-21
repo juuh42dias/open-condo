@@ -1,5 +1,5 @@
-<%= page_title "Edit #{@vehicle.description}", subtitle: @vehicle.license_plate %>
+<%= page_title t("vehicles.edit.title", name: @vehicle.description), subtitle: @vehicle.license_plate %>
 
 <div class="card">
-  <%= render "form", vehicle: @vehicle, units: @units, submit_label: "Save changes" %>
+  <%= render "form", vehicle: @vehicle, units: @units, submit_label: t("common.save_changes") %>
 </div>

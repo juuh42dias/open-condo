@@ -5,6 +5,7 @@ class User < ApplicationRecord
          :recoverable, :rememberable, :validatable
 
   ROLES = %w[admin manager owner resident].freeze
+  LOCALES = %w[en-US pt-BR es].freeze
 
   has_one :owner, dependent: :destroy
   has_one :resident, dependent: :destroy
@@ -29,7 +30,8 @@ class User < ApplicationRecord
 
   validates :name, presence: true, length: { minimum: 2 }
   validates :role, presence: true, inclusion: { in: ROLES }
-  validates :phone, format: { with: /\A\+?\d+\z/, message: "only allows numbers" }, allow_blank: true
+  validates :locale, presence: true, inclusion: { in: LOCALES }
+  validates :phone, format: { with: /\A\+?\d+\z/, message: :only_numbers }, allow_blank: true
 
   scope :staff, -> { where(role: %w[admin manager]) }
   scope :ordered, -> { order(:name) }
@@ -73,7 +75,7 @@ class User < ApplicationRecord
   def is_resident? = resident?
 
   def role_label
-    role.to_s.capitalize
+    I18n.t("enums.user.role.#{role}", default: role.to_s.capitalize)
   end
 
   def initials

@@ -20,7 +20,7 @@ class UsersController < ApplicationController
 
     if @user.save
       sync_relationships(@user)
-      redirect_to @user, notice: "User created."
+      redirect_to @user, notice: t("flash.users.created")
     else
       load_units
       render :new, status: :unprocessable_entity
@@ -38,7 +38,7 @@ class UsersController < ApplicationController
 
     if @user.update(attributes)
       sync_relationships(@user)
-      redirect_to @user, notice: "User updated."
+      redirect_to @user, notice: t("flash.users.updated")
     else
       load_units
       render :edit, status: :unprocessable_entity
@@ -47,10 +47,10 @@ class UsersController < ApplicationController
 
   def destroy
     if @user == current_user
-      redirect_to users_path, alert: "You cannot delete your own account.", status: :see_other
+      redirect_to users_path, alert: t("flash.users.cannot_delete_self"), status: :see_other
     else
       @user.destroy
-      redirect_to users_path, notice: "User deleted.", status: :see_other
+      redirect_to users_path, notice: t("flash.users.deleted"), status: :see_other
     end
   end
 
@@ -97,6 +97,6 @@ class UsersController < ApplicationController
   end
 
   def user_params
-    params.require(:user).permit(:name, :email, :phone, :role, :password, :password_confirmation)
+    params.require(:user).permit(:name, :email, :phone, :role, :locale, :password, :password_confirmation)
   end
 end

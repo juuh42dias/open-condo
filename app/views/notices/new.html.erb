@@ -1,5 +1,5 @@
-<%= page_title "New notice", subtitle: "Share an announcement with your community" %>
+<%= page_title t("notices.new.title"), subtitle: t("notices.new.subtitle") %>
 
 <div class="card">
-  <%= render "form", notice: @notice, submit_label: "Publish notice" %>
+  <%= render "form", notice: @notice, submit_label: t("notices.new.submit") %>
 </div>

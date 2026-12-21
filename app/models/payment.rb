@@ -51,12 +51,13 @@ class Payment < ApplicationRecord
   # Generate one condo_fee charge per unit for the given month (idempotent).
   # Usage: Payment.generate_monthly_fees!(amount: 500, reference_date: Date.current)
   def self.generate_monthly_fees!(amount:, reference_date: Date.current, payment_type: "condo_fee")
-    month_label = reference_date.strftime("%B %Y")
+    month_label = I18n.l(reference_date, format: :month_year)
     due = reference_date.end_of_month
     created = 0
+    type_label = I18n.t("payments.generated_types.#{payment_type}", default: payment_type.tr("_", " "))
 
     Unit.find_each do |unit|
-      description = "Monthly #{payment_type.tr('_', ' ')} - #{month_label}"
+      description = I18n.t("payments.monthly_description", type: type_label, month: month_label)
       next if exists?(unit_id: unit.id, payment_type: payment_type, description: description)
 
       payer = unit.current_resident&.user || unit.owners.first&.user || unit.payments.first&.user
@@ -81,7 +82,7 @@ class Payment < ApplicationRecord
   def self.apply_late_fees!(percentage: 2.0)
     created = 0
     overdue.find_each do |payment|
-      marker = "Late fee for charge ##{payment.id}"
+      marker = I18n.t("payments.late_fee_description", id: payment.id)
       next if exists?(description: marker, unit_id: payment.unit_id)
 
       fee = (payment.amount * percentage / 100.0).round(2)
@@ -118,12 +119,12 @@ class Payment < ApplicationRecord
   end
 
   def payment_type_label
-    payment_type.to_s.tr("_", " ").titleize
+    I18n.t("enums.payment.payment_type.#{payment_type}", default: payment_type.to_s.tr("_", " ").titleize)
   end
 
   def status_label
-    return "Overdue" if overdue? && !paid?
+    return I18n.t("enums.payment.status.overdue") if overdue? && !paid?
 
-    status.to_s.capitalize
+    I18n.t("enums.payment.status.#{status}", default: status.to_s.capitalize)
   end
 end

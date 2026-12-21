@@ -6,7 +6,7 @@
       <div class="flash flash-<%= alert ? "alert" : "notice" %>" data-flash-target="item">
         <span class="flash-icon"><%= icon(alert ? "alert" : "check", size: 18) %></span>
         <span class="flash-text"><%= message %></span>
-        <button class="icon-btn flash-close" data-action="flash#dismiss" aria-label="Dismiss notification">
+        <button class="icon-btn flash-close" data-action="flash#dismiss" aria-label="<%= t("shared.flash.dismiss") %>">
           <%= icon "x", size: 16 %>
         </button>
       </div>

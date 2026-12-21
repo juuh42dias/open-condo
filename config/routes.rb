@@ -1,6 +1,9 @@
 Rails.application.routes.draw do
   devise_for :users
 
+  # Locale switcher (persists in session and user profile)
+  patch "locale/:locale", to: "locales#update", as: :set_locale
+
   root to: "dashboard#index"
   get "dashboard", to: "dashboard#index"
 

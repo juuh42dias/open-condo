@@ -29,6 +29,6 @@ class BoardPost < ApplicationRecord
   end
 
   def category_label
-    CATEGORY_LABELS.fetch(category, category.to_s.titleize)
+    I18n.t("enums.board_post.category.#{category}", default: CATEGORY_LABELS.fetch(category, category.to_s.titleize))
   end
 end

@@ -1,77 +1,77 @@
-<%= page_title @maintenance_request.title, subtitle: "Unit #{@maintenance_request.unit.unit_number} · #{@maintenance_request.building.name}" do %>
+<%= page_title @maintenance_request.title, subtitle: t("maintenance_requests.show.subtitle", unit: @maintenance_request.unit.unit_number, building: @maintenance_request.building.name) do %>
   <% if staff_user? && @maintenance_request.pending? %>
-    <%= button_to "Start", start_maintenance_request_path(@maintenance_request), method: :patch, class: "btn btn-primary" %>
+    <%= button_to t("maintenance_requests.show.start"), start_maintenance_request_path(@maintenance_request), method: :patch, class: "btn btn-primary" %>
   <% end %>
   <% if staff_user? && !@maintenance_request.completed? && !@maintenance_request.cancelled? %>
-    <%= button_to "Mark complete", complete_maintenance_request_path(@maintenance_request), method: :patch, class: "btn btn-success" %>
+    <%= button_to t("maintenance_requests.show.mark_complete"), complete_maintenance_request_path(@maintenance_request), method: :patch, class: "btn btn-success" %>
   <% end %>
   <% if (staff_user? || @maintenance_request.user == current_user) && @maintenance_request.open? %>
-    <%= button_to "Cancel", cancel_maintenance_request_path(@maintenance_request), method: :patch, class: "btn btn-ghost", data: { turbo_confirm: "Cancel this request?" } %>
+    <%= button_to t("maintenance_requests.show.cancel"), cancel_maintenance_request_path(@maintenance_request), method: :patch, class: "btn btn-ghost", data: { turbo_confirm: t("maintenance_requests.show.cancel_confirm") } %>
   <% end %>
-  <%= link_to "Back", maintenance_requests_path, class: "btn btn-ghost" %>
+  <%= link_to t("common.back"), maintenance_requests_path, class: "btn btn-ghost" %>
 <% end %>
 
 <div class="grid grid-2">
   <div class="card">
     <div class="card-header">
-      <h2>Details</h2>
+      <h2><%= t("common.details") %></h2>
       <%= status_badge @maintenance_request %>
     </div>
     <p><%= @maintenance_request.description %></p>
     <div class="definition-list">
       <div>
-        <div class="term">Category</div>
+        <div class="term"><%= t("common.category") %></div>
         <div class="value"><%= @maintenance_request.category_label %></div>
       </div>
       <div>
-        <div class="term">Priority</div>
+        <div class="term"><%= t("common.priority") %></div>
         <div class="value"><%= priority_badge @maintenance_request.priority %></div>
       </div>
       <div>
-        <div class="term">Reported by</div>
+        <div class="term"><%= t("maintenance_requests.show.reported_by") %></div>
         <div class="value"><%= @maintenance_request.user.name %></div>
       </div>
       <div>
-        <div class="term">Reported on</div>
-        <div class="value"><%= @maintenance_request.created_at.strftime("%b %-d, %Y %H:%M") %></div>
+        <div class="term"><%= t("maintenance_requests.show.reported_on") %></div>
+        <div class="value"><%= l(@maintenance_request.created_at, format: :long) %></div>
       </div>
       <div>
-        <div class="term">Assigned to</div>
+        <div class="term"><%= t("maintenance_requests.show.assigned_to") %></div>
         <div class="value"><%= @maintenance_request.assignment_label %></div>
       </div>
       <% if @maintenance_request.estimated_cost.present? || @maintenance_request.actual_cost.present? %>
         <div>
-          <div class="term">Costs</div>
+          <div class="term"><%= t("maintenance_requests.show.costs") %></div>
           <div class="value">
-            <%= @maintenance_request.estimated_cost.present? ? "Est. #{money(@maintenance_request.estimated_cost)}" : "No estimate" %>
-            · <%= @maintenance_request.actual_cost.present? ? "Actual #{money(@maintenance_request.actual_cost)}" : "No final cost" %>
+            <%= @maintenance_request.estimated_cost.present? ? t("maintenance_requests.show.estimated_cost", amount: money(@maintenance_request.estimated_cost)) : t("maintenance_requests.show.no_estimate") %>
+            · <%= @maintenance_request.actual_cost.present? ? t("maintenance_requests.show.actual_cost", amount: money(@maintenance_request.actual_cost)) : t("maintenance_requests.show.no_final_cost") %>
           </div>
         </div>
       <% end %>
       <% if @maintenance_request.completed_at.present? %>
         <div>
-          <div class="term">Completed</div>
-          <div class="value"><%= @maintenance_request.completed_at.strftime("%b %-d, %Y %H:%M") %></div>
+          <div class="term"><%= t("maintenance_requests.show.completed") %></div>
+          <div class="value"><%= l(@maintenance_request.completed_at, format: :long) %></div>
         </div>
       <% end %>
     </div>
   </div>
 
   <div class="card">
-    <div class="card-header"><h2>Unit</h2></div>
+    <div class="card-header"><h2><%= t("common.unit") %></h2></div>
     <div class="definition-list">
       <div>
-        <div class="term">Building</div>
+        <div class="term"><%= t("common.building") %></div>
         <div class="value"><%= link_to @maintenance_request.building.name, @maintenance_request.building %></div>
       </div>
       <div>
-        <div class="term">Unit</div>
+        <div class="term"><%= t("common.unit") %></div>
         <div class="value"><%= link_to @maintenance_request.unit.unit_number, [@maintenance_request.building, @maintenance_request.unit] %></div>
       </div>
     </div>
     <% if staff_user? || @maintenance_request.user == current_user %>
       <div class="btn-row" style="margin-top: 16px;">
-        <%= link_to "Edit request", edit_maintenance_request_path(@maintenance_request), class: "btn btn-secondary btn-sm" %>
+        <%= link_to t("maintenance_requests.show.edit_request"), edit_maintenance_request_path(@maintenance_request), class: "btn btn-secondary btn-sm" %>
       </div>
     <% end %>
   </div>
@@ -80,7 +80,7 @@
 <% comments = @maintenance_request.comments_for(current_user) %>
 <div class="card">
   <div class="card-header">
-    <h2>Updates &amp; conversation</h2>
+    <h2><%= t("maintenance_requests.show.updates_conversation") %></h2>
     <span class="badge badge-gray"><%= comments.size %></span>
   </div>
 
@@ -91,22 +91,22 @@
       <% end %>
     </div>
   <% else %>
-    <p class="text-muted mb-0" style="font-size: 0.88rem;">No updates yet. Post a message to coordinate with management or the assigned team.</p>
+    <p class="text-muted mb-0" style="font-size: 0.88rem;"><%= t("maintenance_requests.show.no_updates") %></p>
   <% end %>
 
   <div class="comment-form">
     <%= form_with model: [@maintenance_request, (@comment || MaintenanceComment.new)], class: "form" do |f| %>
       <div class="form-group">
-        <%= f.label :body, "Add an update", class: "form-label" %>
-        <%= f.text_area :body, class: "form-control", rows: 3, placeholder: "Share progress, ask a question or post a note…", required: true %>
+        <%= f.label :body, t("maintenance_requests.show.add_update"), class: "form-label" %>
+        <%= f.text_area :body, class: "form-control", rows: 3, placeholder: t("maintenance_requests.show.update_placeholder"), required: true %>
       </div>
       <% if staff_user? %>
         <label class="checkbox-row">
-          <%= f.check_box :internal %> Internal note (hidden from residents)
+          <%= f.check_box :internal %> <%= t("maintenance_requests.show.internal_note") %>
         </label>
       <% end %>
       <div class="form-actions">
-        <%= f.submit "Post update", class: "btn btn-primary" %>
+        <%= f.submit t("maintenance_requests.show.post_update"), class: "btn btn-primary" %>
       </div>
     <% end %>
   </div>

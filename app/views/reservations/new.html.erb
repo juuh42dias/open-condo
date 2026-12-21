@@ -1,23 +1,23 @@
-<%= page_title "Book #{@common_area.name}", subtitle: "#{@common_area.building.name} · #{@common_area.rate_label}" %>
+<%= page_title t("reservations.new.title", name: @common_area.name), subtitle: "#{@common_area.building.name} · #{@common_area.rate_label}" %>
 
 <div class="grid grid-2">
   <div class="card">
     <%= render "form", building: @building, common_area: @common_area, reservation: @reservation %>
   </div>
   <div class="card">
-    <div class="card-header"><h2>How it works</h2></div>
+    <div class="card-header"><h2><%= t("reservations.new.how_it_works") %></h2></div>
     <div class="definition-list">
       <div>
-        <div class="term"><%= icon "clock", size: 16 %> Duration</div>
-        <div class="value">Pick a start and end time. Cost is calculated per hour.</div>
+        <div class="term"><%= icon "clock", size: 16 %> <%= t("reservations.new.duration") %></div>
+        <div class="value"><%= t("reservations.new.duration_desc") %></div>
       </div>
       <div>
-        <div class="term"><%= icon "check", size: 16 %> Confirmation</div>
-        <div class="value">Your booking is pending until a manager confirms it.</div>
+        <div class="term"><%= icon "check", size: 16 %> <%= t("reservations.new.confirmation") %></div>
+        <div class="value"><%= t("reservations.new.confirmation_desc") %></div>
       </div>
       <div>
-        <div class="term"><%= icon "users", size: 16 %> Capacity</div>
-        <div class="value">Up to <%= @common_area.capacity %> people.</div>
+        <div class="term"><%= icon "users", size: 16 %> <%= t("common.capacity") %></div>
+        <div class="value"><%= t("reservations.new.capacity_desc", count: @common_area.capacity) %></div>
       </div>
     </div>
   </div>

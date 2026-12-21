@@ -1,12 +1,12 @@
-<%= page_title "Notifications", subtitle: "Recent updates about your requests, visitors, parcels, payments and community" do %>
+<%= page_title t("notifications.index.title"), subtitle: t("notifications.index.subtitle") do %>
   <% if @unread_count.positive? %>
-    <%= button_to "Mark all read", mark_all_read_notifications_path, method: :patch, class: "btn btn-secondary" %>
+    <%= button_to t("notifications.index.mark_all_read"), mark_all_read_notifications_path, method: :patch, class: "btn btn-secondary" %>
   <% end %>
 <% end %>
 
 <div class="card">
   <div id="notifications_empty" <%= "hidden" if @notifications.any? %>>
-    <%= render "shared/empty_state", icon_name: "inbox", title: "No notifications yet", message: "Updates about requests, visitors, parcels, payments and community events will appear here." %>
+    <%= render "shared/empty_state", icon_name: "inbox", title: t("notifications.index.empty_title"), message: t("notifications.index.empty_message") %>
   </div>
   <div class="list" id="notifications_list">
     <%= render partial: "notifications/notification", collection: @notifications, as: :notification %>
@@ -16,8 +16,8 @@
 <div class="card" style="margin-top: 16px;">
   <div class="flex-between">
     <div>
-      <h2 style="margin-bottom: 4px;">Stay in the loop</h2>
-      <p class="text-muted mb-0" style="font-size: 0.88rem;">Install OpenCondo on your device and enable browser notifications from the account menu to get alerts even when the app is in the background.</p>
+      <h2 style="margin-bottom: 4px;"><%= t("notifications.index.stay_in_loop_title") %></h2>
+      <p class="text-muted mb-0" style="font-size: 0.88rem;"><%= t("notifications.index.stay_in_loop_message") %></p>
     </div>
   </div>
 </div>

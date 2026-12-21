@@ -10,7 +10,7 @@ class MaintenanceCommentsController < ApplicationController
 
     if @comment.save
       notify_participants
-      redirect_to @maintenance_request, notice: "Update posted."
+      redirect_to @maintenance_request, notice: t("flash.maintenance_comments.posted")
     else
       redirect_to @maintenance_request, alert: @comment.errors.full_messages.to_sentence
     end
@@ -18,11 +18,11 @@ class MaintenanceCommentsController < ApplicationController
 
   def destroy
     unless @comment.deletable_by?(current_user)
-      return redirect_to @maintenance_request, alert: "You can only delete your own comments."
+      return redirect_to @maintenance_request, alert: t("flash.maintenance_comments.unauthorized_delete")
     end
 
     @comment.destroy
-    redirect_to @maintenance_request, notice: "Comment deleted.", status: :see_other
+    redirect_to @maintenance_request, notice: t("flash.maintenance_comments.deleted"), status: :see_other
   end
 
   private
@@ -34,7 +34,7 @@ class MaintenanceCommentsController < ApplicationController
   def authorize_request_access!
     return if staff_user? || @maintenance_request.user == current_user
 
-    redirect_to root_path, alert: "You are not authorized to view this request."
+    redirect_to root_path, alert: t("flash.maintenance_requests.unauthorized_view")
   end
 
   def set_comment
@@ -51,10 +51,13 @@ class MaintenanceCommentsController < ApplicationController
     return if @comment.internal?
 
     if @maintenance_request.user != current_user
-      Notification.notify(
+      Notification.notify_localized(
         user: @maintenance_request.user,
-        title: "New update on #{@maintenance_request.title}",
-        body: "#{current_user.name}: #{@comment.body.truncate(140)}",
+        title_key: "notifications.maintenance.new_update_title",
+        body_key: "notifications.maintenance.comment_body",
+        title: @maintenance_request.title,
+        name: current_user.name,
+        body: @comment.body.truncate(140),
         link: maintenance_request_path(@maintenance_request),
         category: "maintenance"
       )
@@ -63,10 +66,13 @@ class MaintenanceCommentsController < ApplicationController
     assigned = @maintenance_request.assigned_to
     return unless assigned.present? && assigned != current_user && assigned != @maintenance_request.user
 
-    Notification.notify(
+    Notification.notify_localized(
       user: assigned,
-      title: "New comment on #{@maintenance_request.title}",
-      body: "#{current_user.name}: #{@comment.body.truncate(140)}",
+      title_key: "notifications.maintenance.new_comment_title",
+      body_key: "notifications.maintenance.comment_body",
+      title: @maintenance_request.title,
+      name: current_user.name,
+      body: @comment.body.truncate(140),
       link: maintenance_request_path(@maintenance_request),
       category: "maintenance"
     )

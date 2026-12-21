@@ -21,7 +21,7 @@ class NoticesController < ApplicationController
       else
         NoticePublishedJob.set(wait_until: @notice.published_at).perform_later(@notice.id)
       end
-      redirect_to @notice, notice: "Notice published."
+      redirect_to @notice, notice: t("flash.notices.published")
     else
       render :new, status: :unprocessable_entity
     end
@@ -31,7 +31,7 @@ class NoticesController < ApplicationController
 
   def update
     if @notice.update(notice_params)
-      redirect_to @notice, notice: "Notice updated."
+      redirect_to @notice, notice: t("flash.notices.updated")
     else
       render :edit, status: :unprocessable_entity
     end
@@ -39,7 +39,7 @@ class NoticesController < ApplicationController
 
   def destroy
     @notice.destroy
-    redirect_to notices_path, notice: "Notice deleted.", status: :see_other
+    redirect_to notices_path, notice: t("flash.notices.deleted"), status: :see_other
   end
 
   private
@@ -53,9 +53,11 @@ class NoticesController < ApplicationController
   end
 
   def notify_building
-    Notification.notify_many(
+    Notification.notify_many_localized(
       User.residents_and_owners_of_building(@notice.building_id),
-      title: "New notice: #{@notice.title}",
+      title_key: "notifications.notices.new_title",
+      body_key: "notifications.notices.new_body",
+      title: @notice.title,
       body: @notice.content.truncate(140),
       link: notice_path(@notice),
       category: "notice"

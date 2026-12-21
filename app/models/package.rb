@@ -35,7 +35,7 @@ class Package < ApplicationRecord
   end
 
   def status_label
-    status.to_s.tr("_", " ").titleize
+    I18n.t("enums.package.status.#{status}", default: status.to_s.tr("_", " ").titleize)
   end
 
   private

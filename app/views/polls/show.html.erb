@@ -1,42 +1,42 @@
-<%= page_title @poll.title, subtitle: "#{@poll.building&.name} · #{@poll.total_votes} votes" do %>
+<%= page_title @poll.title, subtitle: "#{@poll.building&.name} · #{t("polls.index.votes", count: @poll.total_votes)}" do %>
   <% if staff_user? %>
     <% if @poll.open? %>
-      <%= button_to "Close", close_poll_path(@poll), method: :patch, class: "btn btn-secondary" %>
+      <%= button_to t("polls.show.close"), close_poll_path(@poll), method: :patch, class: "btn btn-secondary" %>
     <% else %>
-      <%= button_to "Reopen", reopen_poll_path(@poll), method: :patch, class: "btn btn-secondary" %>
+      <%= button_to t("polls.show.reopen"), reopen_poll_path(@poll), method: :patch, class: "btn btn-secondary" %>
     <% end %>
-    <%= link_to "Edit", edit_poll_path(@poll), class: "btn btn-ghost" %>
+    <%= link_to t("common.edit"), edit_poll_path(@poll), class: "btn btn-ghost" %>
   <% end %>
-  <%= link_to "Back", polls_path, class: "btn btn-ghost" %>
+  <%= link_to t("common.back"), polls_path, class: "btn btn-ghost" %>
 <% end %>
 
 <div class="grid grid-2">
   <div class="card">
     <div class="card-header">
-      <h2>Question</h2>
+      <h2><%= t("polls.show.question") %></h2>
       <%= status_badge @poll %>
     </div>
-    <p class="text-muted"><%= @poll.description.presence || "No description." %></p>
+    <p class="text-muted"><%= @poll.description.presence || t("polls.show.no_description") %></p>
     <% if @poll.closes_at.present? %>
-      <p class="text-muted">Closes <%= @poll.closes_at.strftime("%b %-d, %Y %H:%M") %></p>
+      <p class="text-muted"><%= t("polls.show.closes_at", date: l(@poll.closes_at, format: :long)) %></p>
     <% end %>
 
     <% if @poll.open? %>
       <% if @vote %>
-        <p><strong>You voted for: <%= @vote.poll_option.text %></strong></p>
+        <p><strong><%= t("polls.show.voted_for", option: @vote.poll_option.text) %></strong></p>
       <% else %>
-        <h3>Cast your vote</h3>
+        <h3><%= t("polls.show.cast_vote") %></h3>
         <% @poll.poll_options.each do |option| %>
           <%= button_to option.text, vote_poll_path(@poll, poll_option_id: option.id), method: :post, class: "btn btn-primary", style: "margin-bottom:8px; width:100%;" %>
         <% end %>
       <% end %>
     <% else %>
-      <p class="text-muted">This poll is closed.</p>
+      <p class="text-muted"><%= t("polls.show.closed_message") %></p>
     <% end %>
   </div>
 
   <div class="card">
-    <div class="card-header"><h2>Results</h2></div>
+    <div class="card-header"><h2><%= t("polls.show.results") %></h2></div>
     <% @results.each do |row| %>
       <div class="poll-result">
         <div class="poll-result-head">

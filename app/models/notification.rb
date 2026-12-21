@@ -27,7 +27,7 @@ class Notification < ApplicationRecord
   end
 
   def category_label
-    category.to_s.titleize
+    I18n.t("enums.notification.category.#{category}", default: category.to_s.titleize)
   end
 
   # Convenience creator used by controllers/services when domain events happen.
@@ -45,6 +45,21 @@ class Notification < ApplicationRecord
 
   def self.notify_many(users, **attrs)
     Array(users).compact.uniq.map { |user| notify(user: user, **attrs) }
+  end
+
+  # Creates a notification in the recipient's preferred language.
+  def self.notify_localized(user:, title_key:, body_key: nil, link: nil, category: "general", **vars)
+    return nil unless user
+
+    I18n.with_locale(user.locale.presence || I18n.default_locale) do
+      title = I18n.t(title_key, **vars)
+      body = body_key.present? ? I18n.t(body_key, **vars) : nil
+      notify(user: user, title: title, body: body, link: link, category: category)
+    end
+  end
+
+  def self.notify_many_localized(users, **attrs)
+    Array(users).compact.uniq.map { |user| notify_localized(user: user, **attrs) }
   end
 
   private

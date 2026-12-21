@@ -1,12 +1,12 @@
 <%= page_title @post.title, subtitle: "#{@post.category_label} · #{@post.building.name}" do %>
   <% if staff_user? %>
-    <%= button_to(@post.pinned? ? "Unpin" : "Pin post", toggle_pin_board_post_path(@post), method: :patch, class: "btn btn-secondary") %>
+    <%= button_to(@post.pinned? ? t("board_posts.show.unpin") : t("board_posts.show.pin"), toggle_pin_board_post_path(@post), method: :patch, class: "btn btn-secondary") %>
   <% end %>
   <% if @post.editable_by?(current_user) %>
-    <%= link_to "Edit", edit_board_post_path(@post), class: "btn btn-secondary" %>
-    <%= button_to "Delete", @post, method: :delete, class: "btn btn-ghost", data: { turbo_confirm: "Delete this post and its comments?" } %>
+    <%= link_to t("common.edit"), edit_board_post_path(@post), class: "btn btn-secondary" %>
+    <%= button_to t("common.delete"), @post, method: :delete, class: "btn btn-ghost", data: { turbo_confirm: t("board_posts.show.delete_confirm") } %>
   <% end %>
-  <%= link_to "Back", board_posts_path, class: "btn btn-ghost" %>
+  <%= link_to t("common.back"), board_posts_path, class: "btn btn-ghost" %>
 <% end %>
 
 <div class="card">
@@ -15,11 +15,11 @@
       <span class="avatar"><%= initials_for(@post.user) %></span>
       <div>
         <strong style="display: block; font-size: 0.92rem;"><%= @post.user.name %></strong>
-        <span class="list-meta"><%= time_ago_in_words(@post.created_at) %> ago · <%= @post.building.name %></span>
+        <span class="list-meta"><%= time_ago_label(@post.created_at) %> · <%= @post.building.name %></span>
       </div>
     </div>
     <div class="pill-group">
-      <% if @post.pinned? %><%= badge "Pinned", :yellow %><% end %>
+      <% if @post.pinned? %><%= badge t("board_posts.show.pinned"), :yellow %><% end %>
       <%= badge @post.category_label, :blue %>
     </div>
   </div>
@@ -28,7 +28,7 @@
 
 <div class="card">
   <div class="card-header">
-    <h2>Comments</h2>
+    <h2><%= t("board_posts.show.comments") %></h2>
     <span class="badge badge-gray"><%= @comments.size %></span>
   </div>
 
@@ -39,18 +39,18 @@
       <% end %>
     </div>
   <% else %>
-    <p class="text-muted mb-0" style="font-size: 0.88rem;">No comments yet. Start the conversation!</p>
+    <p class="text-muted mb-0" style="font-size: 0.88rem;"><%= t("board_posts.show.no_comments") %></p>
   <% end %>
 
   <div class="comment-form">
     <%= form_with model: [@post, @comment], class: "form" do |f| %>
       <%= render "shared/form_errors", object: @comment %>
       <div class="form-group">
-        <%= f.label :body, "Add a comment", class: "form-label" %>
-        <%= f.text_area :body, class: "form-control", rows: 3, placeholder: "Share your thoughts…", required: true %>
+        <%= f.label :body, t("board_posts.show.add_comment"), class: "form-label" %>
+        <%= f.text_area :body, class: "form-control", rows: 3, placeholder: t("board_posts.show.comment_placeholder"), required: true %>
       </div>
       <div class="form-actions">
-        <%= f.submit "Post comment", class: "btn btn-primary" %>
+        <%= f.submit t("board_posts.show.post_comment"), class: "btn btn-primary" %>
       </div>
     <% end %>
   </div>

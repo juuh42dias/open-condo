@@ -25,6 +25,6 @@ class Notice < ApplicationRecord
   end
 
   def priority_label
-    priority.to_s.capitalize
+    I18n.t("enums.notice.priority.#{priority}", default: priority.to_s.capitalize)
   end
 end

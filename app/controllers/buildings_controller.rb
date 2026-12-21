@@ -20,7 +20,7 @@ class BuildingsController < ApplicationController
     @building = Building.new(building_params)
 
     if @building.save
-      redirect_to @building, notice: "Building was successfully created."
+      redirect_to @building, notice: t("flash.buildings.created")
     else
       render :new, status: :unprocessable_entity
     end
@@ -30,7 +30,7 @@ class BuildingsController < ApplicationController
 
   def update
     if @building.update(building_params)
-      redirect_to @building, notice: "Building was successfully updated."
+      redirect_to @building, notice: t("flash.buildings.updated")
     else
       render :edit, status: :unprocessable_entity
     end
@@ -38,7 +38,7 @@ class BuildingsController < ApplicationController
 
   def destroy
     @building.destroy
-    redirect_to buildings_path, notice: "Building was deleted.", status: :see_other
+    redirect_to buildings_path, notice: t("flash.buildings.deleted"), status: :see_other
   end
 
   private

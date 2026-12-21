@@ -1,6 +1,6 @@
-<%= page_title "Polls & Voting", subtitle: "Surveys and community decisions" do %>
+<%= page_title t("polls.index.title"), subtitle: t("polls.index.subtitle") do %>
   <% if staff_user? %>
-    <%= link_to new_poll_path, class: "btn btn-primary" do %><%= icon "plus", size: 18 %> New poll<% end %>
+    <%= link_to new_poll_path, class: "btn btn-primary" do %><%= icon "plus", size: 18 %> <%= t("polls.index.new") %><% end %>
   <% end %>
 <% end %>
 
@@ -13,8 +13,8 @@
             <div class="list-title"><%= poll.title %></div>
             <div class="list-meta">
               <span><%= poll.building&.name %></span>
-              <span><%= poll.total_votes %> votes</span>
-              <% if poll.closes_at.present? %><span>Closes <%= poll.closes_at.strftime("%b %-d") %></span><% end %>
+              <span><%= t("polls.index.votes", count: poll.total_votes) %></span>
+              <% if poll.closes_at.present? %><span><%= t("polls.index.closes", date: l(poll.closes_at, format: :day_month)) %></span><% end %>
             </div>
           </div>
           <div class="list-trailing"><%= status_badge poll %></div>
@@ -22,6 +22,6 @@
       <% end %>
     </div>
   <% else %>
-    <%= render "shared/empty_state", icon_name: "vote", title: "No polls", message: "Staff can publish surveys and e-votes for the community." %>
+    <%= render "shared/empty_state", icon_name: "vote", title: t("polls.index.empty_title"), message: t("polls.index.empty_message") %>
   <% end %>
 </div>

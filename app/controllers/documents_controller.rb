@@ -24,8 +24,8 @@ class DocumentsController < ApplicationController
     @document = current_user.documents.new(document_params)
 
     if @document.save
-      notify_audience("New document: #{@document.title}", "Published in the document library.", document_path(@document))
-      redirect_to @document, notice: "Document published."
+      notify_audience(document_path(@document))
+      redirect_to @document, notice: t("flash.documents.published")
     else
       render :new, status: :unprocessable_entity
     end
@@ -35,7 +35,7 @@ class DocumentsController < ApplicationController
 
   def update
     if @document.update(document_params)
-      redirect_to @document, notice: "Document updated."
+      redirect_to @document, notice: t("flash.documents.updated")
     else
       render :edit, status: :unprocessable_entity
     end
@@ -43,7 +43,7 @@ class DocumentsController < ApplicationController
 
   def destroy
     @document.destroy
-    redirect_to documents_path, notice: "Document deleted.", status: :see_other
+    redirect_to documents_path, notice: t("flash.documents.deleted"), status: :see_other
   end
 
   private
@@ -55,14 +55,14 @@ class DocumentsController < ApplicationController
   def authorize_document_access!
     return if @document.accessible_by?(current_user)
 
-    redirect_to documents_path, alert: "You are not authorized to view this document."
+    redirect_to documents_path, alert: t("flash.documents.unauthorized_view")
   end
 
   def document_params
     params.require(:document).permit(:title, :description, :category, :building_id, :published_at, :external_url, :file)
   end
 
-  def notify_audience(title, body, link)
+  def notify_audience(link)
     return unless @document.published?
 
     audience = if @document.building_id.present?
@@ -70,6 +70,13 @@ class DocumentsController < ApplicationController
                else
                  User.where(role: %w[owner resident])
                end
-    Notification.notify_many(audience, title: title, body: body, link: link, category: "document")
+    Notification.notify_many_localized(
+      audience,
+      title_key: "notifications.documents.new_title",
+      body_key: "notifications.documents.new_body",
+      title: @document.title,
+      link: link,
+      category: "document"
+    )
   end
 end

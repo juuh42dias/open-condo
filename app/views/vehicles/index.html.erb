@@ -1,5 +1,5 @@
-<%= page_title "Parking & Vehicles", subtitle: staff_user? ? "#{pluralize(@pending_count, 'permit')} pending approval" : "Vehicles and parking permits for your units" do %>
-  <%= link_to new_vehicle_path, class: "btn btn-primary" do %><%= icon "plus", size: 18 %> Register vehicle<% end %>
+<%= page_title t("vehicles.index.title"), subtitle: staff_user? ? t("vehicles.index.subtitle_staff", count: @pending_count) : t("vehicles.index.subtitle_resident") do %>
+  <%= link_to new_vehicle_path, class: "btn btn-primary" do %><%= icon "plus", size: 18 %> <%= t("vehicles.index.register") %><% end %>
 <% end %>
 
 <div class="grid grid-stats">
@@ -7,21 +7,21 @@
     <span class="stat-icon"><%= icon "car" %></span>
     <div class="stat-body">
       <div class="stat-value"><%= @vehicles.size %></div>
-      <div class="stat-label">Registered vehicles</div>
+      <div class="stat-label"><%= t("vehicles.index.stat_registered") %></div>
     </div>
   </div>
   <div class="stat-card">
     <span class="stat-icon green"><%= icon "check" %></span>
     <div class="stat-body">
       <div class="stat-value"><%= @approved_count %></div>
-      <div class="stat-label">Approved permits</div>
+      <div class="stat-label"><%= t("vehicles.index.stat_approved") %></div>
     </div>
   </div>
   <div class="stat-card">
     <span class="stat-icon yellow"><%= icon "clock" %></span>
     <div class="stat-body">
       <div class="stat-value"><%= @pending_count %></div>
-      <div class="stat-label">Pending approval</div>
+      <div class="stat-label"><%= t("vehicles.index.stat_pending") %></div>
     </div>
   </div>
 </div>
@@ -32,11 +32,11 @@
       <table class="table">
         <thead>
           <tr>
-            <th>Vehicle</th>
-            <th>Unit</th>
-            <th>Type / Spot</th>
-            <th>Permit</th>
-            <th>Registered by</th>
+            <th><%= t("vehicles.index.vehicle") %></th>
+            <th><%= t("common.unit") %></th>
+            <th><%= t("vehicles.index.type_spot") %></th>
+            <th><%= t("vehicles.index.permit") %></th>
+            <th><%= t("vehicles.show.registered_by") %></th>
             <th class="actions"></th>
           </tr>
         </thead>
@@ -50,22 +50,22 @@
               <td class="text-muted"><%= vehicle.unit&.label || "—" %></td>
               <td>
                 <%= vehicle.vehicle_type_label %>
-                <div class="list-meta"><span><%= vehicle.parking_spot.presence || "No spot assigned" %></span></div>
+                <div class="list-meta"><span><%= vehicle.parking_spot.presence || t("vehicles.show.not_assigned") %></span></div>
               </td>
               <td>
                 <%= status_badge vehicle %>
                 <% if vehicle.permit_expires_on.present? %>
-                  <div class="list-meta"><span>Expires <%= vehicle.permit_expires_on.strftime("%b %-d, %Y") %></span></div>
+                  <div class="list-meta"><span><%= t("vehicles.index.expires", date: l(vehicle.permit_expires_on, format: :short)) %></span></div>
                 <% end %>
               </td>
               <td class="text-muted"><%= vehicle.user&.name || "—" %></td>
-              <td class="actions"><%= link_to "View", vehicle, class: "btn btn-ghost btn-sm" %></td>
+              <td class="actions"><%= link_to t("common.view"), vehicle, class: "btn btn-ghost btn-sm" %></td>
             </tr>
           <% end %>
         </tbody>
       </table>
     </div>
   <% else %>
-    <%= render "shared/empty_state", icon_name: "car", title: "No vehicles registered", message: "Register your car, motorcycle or bicycle to request a parking permit for your unit.", action_label: "Register vehicle", action_path: new_vehicle_path %>
+    <%= render "shared/empty_state", icon_name: "car", title: t("vehicles.index.empty_title"), message: t("vehicles.index.empty_message"), action_label: t("vehicles.index.register"), action_path: new_vehicle_path %>
   <% end %>
 </div>

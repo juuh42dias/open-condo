@@ -1,5 +1,5 @@
-<%= page_title "New poll", subtitle: "Ask the community" %>
+<%= page_title t("polls.new.title"), subtitle: t("polls.new.subtitle") %>
 
 <div class="card">
-  <%= render "form", poll: @poll, submit_label: "Publish poll" %>
+  <%= render "form", poll: @poll, submit_label: t("polls.new.submit") %>
 </div>

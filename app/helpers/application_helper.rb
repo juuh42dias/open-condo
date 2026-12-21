@@ -33,6 +33,18 @@ module ApplicationHelper
     "not_going" => :gray
   }.freeze
 
+  LOCALE_NAMES = {
+    "en-US" => "English (US)",
+    "pt-BR" => "Português (Brasil)",
+    "es" => "Español"
+  }.freeze
+
+  LOCALE_SHORT_NAMES = {
+    "en-US" => "EN",
+    "pt-BR" => "PT",
+    "es" => "ES"
+  }.freeze
+
   NOTIFICATION_ICONS = {
     "maintenance" => "tools",
     "payment" => "card",
@@ -59,7 +71,7 @@ module ApplicationHelper
                  when Payment
                    [record.status_label, record.overdue? && !record.paid? ? :red : STATUS_TONES[record.status]]
                  when Reservation
-                   [record.status.titleize, STATUS_TONES[record.status]]
+                   [I18n.t("enums.reservation.status.#{record.status}", default: record.status.to_s.titleize), STATUS_TONES[record.status]]
                  when Visitor
                    tone = if record.checked_out_at.present?
                             :gray
@@ -72,7 +84,7 @@ module ApplicationHelper
                           end
                    [record.status_label, tone]
                   when Unit
-                    [record.status.titleize, STATUS_TONES[record.status]]
+                    [I18n.t("enums.unit.status.#{record.status}", default: record.status.to_s.titleize), STATUS_TONES[record.status]]
                   when Notice
                     [record.priority_label, STATUS_TONES[record.priority]]
                   when Package
@@ -80,7 +92,7 @@ module ApplicationHelper
                   when Violation
                     [record.status_label, STATUS_TONES[record.status]]
                   when Poll
-                    [record.status.titleize, STATUS_TONES[record.status]]
+                    [I18n.t("enums.poll.status.#{record.status}", default: record.status.to_s.titleize), STATUS_TONES[record.status]]
                   when Vehicle
                     tone = if record.approved? && record.expired?
                              :gray
@@ -98,7 +110,8 @@ module ApplicationHelper
   end
 
   def priority_badge(priority)
-    badge(priority.to_s.capitalize, STATUS_TONES[priority] || :gray)
+    label = I18n.t("helpers.priority.#{priority}", default: priority.to_s.capitalize)
+    badge(label, STATUS_TONES[priority] || :gray)
   end
 
   def money(amount)
@@ -137,6 +150,28 @@ module ApplicationHelper
 
   def initials_for(user)
     user&.initials.presence || "?"
+  end
+
+  def locale_name(locale = I18n.locale)
+    LOCALE_NAMES[locale.to_s] || locale.to_s
+  end
+
+  def locale_short_name(locale)
+    LOCALE_SHORT_NAMES[locale.to_s] || locale.to_s.upcase
+  end
+
+  def enum_label(model, attribute, value)
+    return "" if value.blank?
+
+    I18n.t("enums.#{model}.#{attribute}.#{value}", default: value.to_s.humanize)
+  end
+
+  def enum_options(model, attribute, values)
+    values.map { |value| [enum_label(model, attribute, value), value] }
+  end
+
+  def time_ago_label(time)
+    t("common.time_ago", time: time_ago_in_words(time))
   end
 
   def notification_icon(category)
