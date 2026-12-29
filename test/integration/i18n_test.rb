@@ -14,7 +14,11 @@ class I18nTest < ActionDispatch::IntegrationTest
   end
 
   def locale_keys(locale)
-    files = ["config/locales/#{locale}.yml", "config/locales/#{locale}.views.yml"]
+    files = [
+      "config/locales/#{locale}.yml",
+      "config/locales/#{locale}.views.yml",
+      "config/locales/devise.#{locale}.yml"
+    ]
     keys = []
     files.each do |path|
       data = YAML.load_file(Rails.root.join(path), aliases: true) || {}
