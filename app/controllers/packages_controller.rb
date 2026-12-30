@@ -20,6 +20,8 @@ class PackagesController < ApplicationController
     @package = Package.new(package_params)
 
     if @package.save
+      @package.notify!
+      notify_recipients
       redirect_to @package, notice: t("flash.packages.logged")
     else
       @units = Unit.ordered.includes(:building)
@@ -29,16 +31,7 @@ class PackagesController < ApplicationController
 
   def notify_pickup
     @package.notify!
-    Notification.notify_many_localized(
-      package_recipients,
-      title_key: "notifications.packages.ready_title",
-      body_key: "notifications.packages.ready_body",
-      carrier: @package.carrier.presence || I18n.t("common.parcel"),
-      recipient: @package.recipient_name,
-      unit: @package.unit.unit_number,
-      link: package_path(@package),
-      category: "package"
-    )
+    notify_recipients
     redirect_to @package, notice: t("flash.packages.notified"), status: :see_other
   end
 
@@ -71,6 +64,19 @@ class PackagesController < ApplicationController
 
   def package_params
     params.require(:package).permit(:unit_id, :recipient_name, :sender, :carrier, :tracking_code, :notes)
+  end
+
+  def notify_recipients
+    Notification.notify_many_localized(
+      package_recipients,
+      title_key: "notifications.packages.ready_title",
+      body_key: "notifications.packages.ready_body",
+      carrier: @package.carrier.presence || I18n.t("common.parcel"),
+      recipient: @package.recipient_name,
+      unit: @package.unit.unit_number,
+      link: package_path(@package),
+      category: "package"
+    )
   end
 
   def package_recipients

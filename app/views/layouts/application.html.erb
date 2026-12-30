@@ -184,7 +184,7 @@
                 <%= link_to dashboard_path, class: "user-menu-link" do %><%= icon "home", size: 18 %> <%= t("layouts.dashboard") %><% end %>
                 <%= link_to notifications_path, class: "user-menu-link" do %>
                   <%= icon "inbox", size: 18 %> <%= t("layouts.notifications") %>
-                  <span class="badge badge-gray user-menu-count" data-notifications-badge <%= "hidden" if unread_notifications_count.zero? %>><%= unread_notifications_count %></span>
+                  <%= render "notifications/menu_badge", count: unread_notifications_count %>
                 <% end %>
                 <button type="button" class="user-menu-link user-menu-button" data-pwa-target="install" data-action="pwa#install" hidden>
                   <%= icon "smartphone", size: 18 %> <%= t("layouts.install_app_long") %>

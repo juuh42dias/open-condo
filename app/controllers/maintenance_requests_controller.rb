@@ -22,6 +22,7 @@ class MaintenanceRequestsController < ApplicationController
   def create
     @maintenance_request = current_user.maintenance_requests.new(request_params)
     @maintenance_request.status ||= "pending"
+    assign_requester_for_staff
 
     unless available_units.exists?(id: @maintenance_request.unit_id)
       @units = available_units
@@ -30,16 +31,7 @@ class MaintenanceRequestsController < ApplicationController
     end
 
     if @maintenance_request.save
-      Notification.notify_many_localized(
-        User.staff.where.not(id: current_user.id),
-        title_key: "notifications.maintenance.new_request_title",
-        body_key: "notifications.maintenance.new_request_body",
-        title: @maintenance_request.title,
-        unit: @maintenance_request.unit.unit_number,
-        priority: I18n.t("helpers.priority.#{@maintenance_request.priority}"),
-        link: maintenance_request_path(@maintenance_request),
-        category: "maintenance"
-      )
+      notify_new_request
       redirect_to @maintenance_request, notice: t("flash.maintenance_requests.submitted")
     else
       @units = available_units
@@ -125,6 +117,31 @@ class MaintenanceRequestsController < ApplicationController
     permitted -= %i[status] unless staff_user?
     permitted += %i[assigned_to_id vendor_name estimated_cost actual_cost] if staff_user?
     params.require(:maintenance_request).permit(*permitted)
+  end
+
+  # When staff files a request for a unit, attribute it to that unit's resident
+  # (or owner) so they can follow it and receive status notifications.
+  def assign_requester_for_staff
+    return unless staff_user?
+
+    unit = Unit.find_by(id: @maintenance_request.unit_id)
+    requester = unit&.current_resident&.user || unit&.owners&.first&.user
+    @maintenance_request.user = requester if requester
+  end
+
+  def notify_new_request
+    recipients = User.staff.where.not(id: current_user.id).to_a
+    recipients << @maintenance_request.user unless @maintenance_request.user == current_user
+    Notification.notify_many_localized(
+      recipients.uniq,
+      title_key: "notifications.maintenance.new_request_title",
+      body_key: "notifications.maintenance.new_request_body",
+      title: @maintenance_request.title,
+      unit: @maintenance_request.unit.unit_number,
+      priority: I18n.t("helpers.priority.#{@maintenance_request.priority}"),
+      link: maintenance_request_path(@maintenance_request),
+      category: "maintenance"
+    )
   end
 
   def notify_request_owner(title_suffix, body_suffix)

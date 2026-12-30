@@ -20,6 +20,7 @@ class NotificationsController < ApplicationController
 
   def mark_all_read
     current_user.notifications.unread.update_all(read_at: Time.current)
+    Notification.broadcast_unread_count_to(current_user)
     redirect_to notifications_path, notice: t("flash.notifications.all_marked_read"), status: :see_other
   end
 
