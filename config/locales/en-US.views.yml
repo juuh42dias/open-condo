@@ -110,6 +110,46 @@ en-US:
     index:
       staff_title: "Dashboard"
       staff_subtitle: "Your community at a glance"
+      attention_title: "Needs attention"
+      attention_meta:
+        one: "1 open item"
+        other: "%{count} open items"
+      attention_empty_title: "Front desk is clear"
+      attention_empty_message: "No requests, parcels or approvals waiting right now."
+      attention_more:
+        one: "+ 1 more across the community"
+        other: "+ %{count} more across the community"
+      building_map_title: "Building map"
+      building_map_empty: "No units registered yet."
+      building_registered:
+        one: "1 unit registered"
+        other: "%{count} units registered"
+      unit_occupied: "Occupied"
+      unit_available: "Available"
+      unit_maintenance: "Maintenance"
+      brief:
+        requests:
+          one: "1 open request"
+          other: "%{count} open requests"
+        parcels:
+          one: "1 parcel waiting for pickup"
+          other: "%{count} parcels waiting for pickup"
+        visitors:
+          one: "1 visitor waiting for approval"
+          other: "%{count} visitors waiting for approval"
+        overdue:
+          one: "1 overdue payment"
+          other: "%{count} overdue payments"
+        violations:
+          one: "1 open violation"
+          other: "%{count} open violations"
+        polls:
+          one: "1 active poll"
+          other: "%{count} active polls"
+        all_clear: "Everything is quiet at the front desk."
+        all_clear_note: "No open requests, parcels or approvals right now."
+        resident_clear: "You are all caught up."
+        resident_balance: "%{amount} in open charges"
       greeting: "Hello, %{name}"
       resident_subtitle: "Here is what is happening in your community"
       new_notice: "New notice"

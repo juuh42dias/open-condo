@@ -10,7 +10,7 @@ class PwaTest < ActionDispatch::IntegrationTest
     assert_equal "/", manifest["scope"]
     assert_equal "standalone", manifest["display"]
     assert manifest["start_url"].present?
-    assert_equal "#0f766e", manifest["theme_color"]
+    assert_equal "#153a2f", manifest["theme_color"]
 
     sizes = manifest["icons"].map { |icon| icon["sizes"] }
     assert_includes sizes, "192x192"

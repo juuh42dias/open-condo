@@ -110,6 +110,46 @@ es:
     index:
       staff_title: "Panel"
       staff_subtitle: "Tu comunidad de un vistazo"
+      attention_title: "Requiere atención"
+      attention_meta:
+        one: "1 pendiente abierto"
+        other: "%{count} pendientes abiertos"
+      attention_empty_title: "La portería está tranquila"
+      attention_empty_message: "No hay solicitudes, paquetes ni aprobaciones esperando ahora."
+      attention_more:
+        one: "+ 1 pendiente más en la comunidad"
+        other: "+ %{count} pendientes más en la comunidad"
+      building_map_title: "Mapa del edificio"
+      building_map_empty: "Todavía no hay unidades registradas."
+      building_registered:
+        one: "1 unidad registrada"
+        other: "%{count} unidades registradas"
+      unit_occupied: "Ocupada"
+      unit_available: "Disponible"
+      unit_maintenance: "Mantenimiento"
+      brief:
+        requests:
+          one: "1 solicitud abierta"
+          other: "%{count} solicitudes abiertas"
+        parcels:
+          one: "1 paquete esperando retiro"
+          other: "%{count} paquetes esperando retiro"
+        visitors:
+          one: "1 visitante esperando aprobación"
+          other: "%{count} visitantes esperando aprobación"
+        overdue:
+          one: "1 cargo vencido"
+          other: "%{count} cargos vencidos"
+        violations:
+          one: "1 infracción abierta"
+          other: "%{count} infracciones abiertas"
+        polls:
+          one: "1 encuesta activa"
+          other: "%{count} encuestas activas"
+        all_clear: "Todo está tranquilo en la portería."
+        all_clear_note: "No hay solicitudes, paquetes ni aprobaciones esperando ahora."
+        resident_clear: "Estás al día."
+        resident_balance: "%{amount} pendiente"
       greeting: "Hola, %{name}"
       resident_subtitle: "Esto es lo que está pasando en tu comunidad"
       new_notice: "Nuevo aviso"

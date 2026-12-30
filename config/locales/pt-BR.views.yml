@@ -110,6 +110,46 @@ pt-BR:
     index:
       staff_title: "Painel"
       staff_subtitle: "Sua comunidade em um relance"
+      attention_title: "Precisa de atenção"
+      attention_meta:
+        one: "1 pendência aberta"
+        other: "%{count} pendências abertas"
+      attention_empty_title: "Portaria tranquila"
+      attention_empty_message: "Nenhuma solicitação, encomenda ou aprovação esperando agora."
+      attention_more:
+        one: "+ 1 pendência nas demais áreas"
+        other: "+ %{count} pendências nas demais áreas"
+      building_map_title: "Mapa do prédio"
+      building_map_empty: "Nenhuma unidade cadastrada ainda."
+      building_registered:
+        one: "1 unidade cadastrada"
+        other: "%{count} unidades cadastradas"
+      unit_occupied: "Ocupada"
+      unit_available: "Disponível"
+      unit_maintenance: "Manutenção"
+      brief:
+        requests:
+          one: "1 solicitação aberta"
+          other: "%{count} solicitações abertas"
+        parcels:
+          one: "1 encomenda aguardando retirada"
+          other: "%{count} encomendas aguardando retirada"
+        visitors:
+          one: "1 visitante aguardando aprovação"
+          other: "%{count} visitantes aguardando aprovação"
+        overdue:
+          one: "1 cobrança vencida"
+          other: "%{count} cobranças vencidas"
+        violations:
+          one: "1 infração em aberto"
+          other: "%{count} infrações em aberto"
+        polls:
+          one: "1 enquete ativa"
+          other: "%{count} enquetes ativas"
+        all_clear: "A portaria está tranquila."
+        all_clear_note: "Nenhuma solicitação, encomenda ou aprovação esperando agora."
+        resident_clear: "Está tudo em dia por aqui."
+        resident_balance: "%{amount} em aberto"
       greeting: "Olá, %{name}"
       resident_subtitle: "Veja o que está acontecendo na sua comunidade"
       new_notice: "Novo aviso"
